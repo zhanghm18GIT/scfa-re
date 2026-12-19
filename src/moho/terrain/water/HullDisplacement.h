@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <unordered_map>
 #include <vector>
@@ -102,6 +103,64 @@ namespace moho::water
     }
   };
 
+  // The current frame's movers only. If a change would straddle the end of the source buffer, start the next
+  // water step with that body. Match by identity because the camera can change the order of the mesh batches.
+  struct BodyMove
+  {
+    const void* id;
+    const HullFoot* foot;
+    BodyPose pose;
+    float radius;
+    float height;
+  };
+
+  class BodyMoves
+  {
+  public:
+    void BeginFrame()
+    {
+      moves_.clear();
+      start_ = 0;
+    }
+
+    void Add(
+      const BodyMove& move
+    )
+    {
+      if (move.id == resume_) {
+        start_ = moves_.size();
+      }
+      moves_.push_back(move);
+    }
+
+    template <class Apply>
+    void TakeStep(
+      Apply&& apply
+    )
+    {
+      resume_ = nullptr;
+      std::size_t i = start_;
+      for (std::size_t n = 0; n < moves_.size(); ++n) {
+        if (!apply(moves_[i])) {
+          resume_ = moves_[i].id;
+          // A large hull can find too little space even when it goes first (e.g. during a barrage).
+          // Give smaller ones a turn too, so it cannot block the whole fleet indefinitely.
+          if (n != 0U) {
+            break;
+          }
+        }
+        if (++i == moves_.size()) {
+          i = 0;
+        }
+      }
+    }
+
+  private:
+    std::vector<BodyMove> moves_;
+    const void* resume_ = nullptr;
+    std::size_t start_ = 0;
+  };
+
   class BodyTracker
   {
   public:
@@ -136,6 +195,7 @@ namespace moho::water
     {
       Entry& entry = bodies_[id];
       if (entry.frame != 0U && entry.known && entry.pose.shape == pose.shape) {
+        entry.frame = frame_; // still in view even when its displacement waits for a water step
         return false;
       }
       entry.bins.clear();
@@ -168,13 +228,15 @@ namespace moho::water
       }
     }
 
-    // `now` is the volume of the body in the bins it touches now (any order, bins may repeat).
+    // `now` is the volume of the body in the bins it touches now (any order, bins may repeat). False defers
+    // the entire change without emitting anything or advancing the remembered volume.
     template <class Emit>
-    void Update(
+    bool Update(
       const void* const id,
       std::vector<BodyBin>& now,
       Emit&& emit,
-      const bool first = false
+      const bool first = false,
+      const std::size_t room = SIZE_MAX
     )
     {
       std::sort(now.begin(), now.end(), [](const BodyBin& a, const BodyBin& b) {
@@ -191,6 +253,10 @@ namespace moho::water
       }
       Entry& entry = bodies_[id];
       if (entry.frame != 0U && !first) {
+        // Each bin in the union can emit at most once. Leave the earlier pose and volume intact if short of room.
+        if (merged.size() + entry.bins.size() > room) {
+          return false;
+        }
         std::size_t i = 0;
         std::size_t j = 0;
         const std::vector<BodyBin>& was = entry.bins;
@@ -227,6 +293,7 @@ namespace moho::water
       entry.frame = frame_;
       entry.worked = true;
       entry.known = false; // Remember says from which pose
+      return true;
     }
 
     // Forgets the bodies that were not updated this frame (out of view, hidden, away from the water).

@@ -8,6 +8,7 @@
 #include "moho/terrain/water/WaterOcean.h"
 #include "moho/terrain/water/WaterHull.h"
 #include "moho/terrain/water/WaterImpact.h"
+#include "moho/terrain/water/WaterMeshFeed.h"
 #include "moho/terrain/water/WaterShaderCommon.h"
 #include "moho/terrain/water/WaterSimParams.h"
 #include "moho/terrain/water/WaterSourceGate.h"
@@ -1091,6 +1092,11 @@ float4 SimCopyPS(float4 position : SV_Position) : SV_Target
     return frac((p3x + p3y) * p3z);
   }
 
+  std::size_t SimSourceRoom()
+  {
+    return kMaxSources - GetState().pending.size();
+  }
+
   void SimAddSource(
     const float x,
     const float z,
@@ -1701,14 +1707,20 @@ float4 SimCopyPS(float4 position : SV_Position) : SV_Target
       SimAddSource(centreX, centreZ, 5.0f, 40.0f);
     }
 
-    if (ren_WaterRec > 0) {
-      s.recSources = s.pending;
-    }
     s.accumulator += dt;
     int steps = std::min(kMaxSteps, static_cast<int>(s.accumulator / kStepSeconds));
     s.accumulator -= static_cast<float>(steps) * kStepSeconds;
     if (s.accumulator > kStepSeconds * 2.0f) {
       s.accumulator = 0.0f; // never run behind
+    }
+
+    // A body's signed changes telescope between steps. Only its last pose is needed, even if several frames
+    // were drawn. Give the other sources (impacts, waterfalls and the hand-made wakes) their slots first.
+    if (steps > 0) {
+      FeedWaterBodyStep();
+    }
+    if (ren_WaterRec > 0) {
+      s.recSources = s.pending;
     }
 
     static int sLogCounter = 0;

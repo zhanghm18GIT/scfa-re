@@ -42,6 +42,14 @@ namespace moho::water
     &ren_WaterBodyHold
   );
 
+  static int ren_WaterBodyBudget = 2048;
+  static TConVar<int> gTConVar_ren_WaterBodyBudget(
+    "ren_WaterBodyBudget",
+    "Source budget for moving bodies per water step (2048 by default, up to 4096, ren_WaterBodyHold 2 or higher). "
+    "Resume with the first body that did not fit. 0 feeds every render frame in mesh order. Render only.",
+    &ren_WaterBodyBudget
+  );
+
   namespace
   {
     // Wreckage is a crowd of small low boxes after a fight: no body worth the room in the simulation's source list.
@@ -255,6 +263,14 @@ namespace moho::water
       return sBodies;
     }
 
+    water::BodyMoves& Moves()
+    {
+      static water::BodyMoves sMoves;
+      return sMoves;
+    }
+
+    bool Displace(const water::BodyMove& move, std::size_t room);
+
     // Every body with a mesh pushes the water by its volume (HullFoot.h, WaterBody.h): the volume of its columns below
     // the surface is put into the bins of the world and what changed since the last frame goes to the simulation: a.
     bool AddWaterBody(
@@ -322,12 +338,28 @@ namespace moho::water
       if (!foot.valid) {
         return false;
       }
+      const water::BodyMove move{&instance, &foot, pose, radius, cy - waterElevation};
+      if (ren_WaterBodyBudget > 0 && ren_WaterBodyHold >= 2) {
+        Moves().Add(move);
+        return true;
+      }
+      return Displace(move, SIZE_MAX);
+    }
+
+    bool Displace(
+      const water::BodyMove& move,
+      const std::size_t room
+    )
+    {
+      const water::HullFoot& foot = *move.foot;
+      const water::BodyPose& pose = move.pose;
       static std::vector<water::BodyBin> bins; // render thread only
-      if (const water::BodyPose* const earlier = Bodies().EarlierPose(&instance); earlier != nullptr) {
+      if (const water::BodyPose* const earlier = Bodies().EarlierPose(move.id); earlier != nullptr) {
         // it moved for the first time since it came into view: what it took up before, then the change from it
         const water::BodyPose was = *earlier;
         BinsOf(foot, was, bins);
-        Bodies().Update(&instance, bins, [](float, float, float) {}, true);
+        Bodies().Update(move.id, bins, [](float, float, float) {}, true);
+        Bodies().Remember(move.id, was);
       }
       BinsOf(foot, pose, bins);
       if (water::SimDiagnostics()) {
@@ -336,26 +368,29 @@ namespace moho::water
           scfa::Logf(
             "WaterSim body: radius %.2f, scale %.2f %.2f %.2f, foot %d x %d, bins %d, centre height above the water "
             "%.2f",
-            radius,
-            sx,
-            sy,
-            sz,
+            move.radius,
+            pose.values[7],
+            pose.values[8],
+            pose.values[9],
             foot.nx,
             foot.nz,
             static_cast<int>(bins.size()),
-            cy - waterElevation
+            move.height
           );
         }
       }
       const float push = water::kBodyPush * water::SimBodyScale();
       const float foamScale = water::SimBodyFoamScale();
-      Bodies().Update(&instance, bins, [&](const float x, const float z, const float delta) {
+      const auto emit = [&](const float x, const float z, const float delta) {
         // (a bin of the world is a unit of ground: the volume that came or went is the height of the water it raises
         // there)
         const float foam = (delta > 0.0f ? water::kBodyBowFoam * delta : -water::kBodyWashFoam * delta) * foamScale;
         water::SimAddSource(x, z, water::kBodyRadius, push * delta, foam, true);
-      });
-      Bodies().Remember(&instance, pose);
+      };
+      if (!Bodies().Update(move.id, bins, emit, false, room)) {
+        return false;
+      }
+      Bodies().Remember(move.id, pose);
       return true;
     }
 
@@ -507,6 +542,7 @@ namespace moho::water
     MeshRenderer& renderer
   )
   {
+    Moves().BeginFrame();
     float seaLevel = 0.0f;
     if (!SimWaterLevel(seaLevel)) {
       Bodies().Clear();
@@ -549,5 +585,21 @@ namespace moho::water
       }
     }
     Bodies().EndFrame();
+  }
+
+  void FeedWaterBodyStep()
+  {
+    // Every tile of the GPU grid scans the list, even far from the fleet. Limit that work as well as the
+    // upload. A single large body may use the whole remaining buffer when it has the first turn.
+    const std::size_t initial = SimSourceRoom();
+    const std::size_t budget = static_cast<std::size_t>(std::max(ren_WaterBodyBudget, 0));
+    Moves().TakeStep([=](const BodyMove& move) {
+      const std::size_t left = SimSourceRoom();
+      const std::size_t used = initial - left;
+      if (used >= budget || left == 0U) {
+        return false;
+      }
+      return Displace(move, used == 0U ? left : std::min(left, budget - used));
+    });
   }
 } // namespace moho::water
