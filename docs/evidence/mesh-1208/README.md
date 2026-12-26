@@ -9,3 +9,13 @@ This scene uses Open Palms and locally generated torus meshes. It needs no third
 The first two rings have 32,768 vertices each. Their vertex buffers are identical. An extra copy of the first triangle is appended to the second ring's index buffer. The last ring has 65,536 distinct vertices and 131,072 unique triangles. Both its halves must be present. A fourth mesh with 76,800 unique triangles is available for additional checks by substituting `76800` into the list of counts.
 
 Only the game screenshots are needed to compare the results. The scripts are here to make the scene reproducible. They do not change the engine or the installed mod.
+
+## Optional last-range stress test
+
+After making the three meshes, run `python high.py "<empty test folder>/assets"`. In the sim hook replace the list of counts with `{65536,131072,16809984}`. The third ring uses 32,768 vertices. It draws the first half, repeats a single triangle 16,744,448 times, then draws the missing half. Only the final 32,768 triangles complete the ring. Expect a larger index buffer and additional GPU work. This deliberately exercises the draw range, not scene complexity or frame rate.
+
+| Original Steam game, x86 D3D9 | Patched RE, x64 D3D12 |
+|---|---|
+| ![Two rings](stock-257.jpg) | ![Three rings](large-x64.jpg) |
+
+The Steam original did not display the final ring on the test PC. The same result occurred with and without a graphics trace. The screenshot here uses the uninstrumented game. The patched renderer displayed the final half on draw 257. This comparison does not establish an absolute engine limit.
