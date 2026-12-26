@@ -1,0 +1,3 @@
+184528 IDirect3DDevice9::DrawIndexedPrimitive(PrimitiveType = D3DPT_TRIANGLELIST, BaseVertexIndex = 0, MinVertexIndex = 0, NumVertices = 65536, startIndex = 0, primCount = 131072) = D3D_OK
+184551 IDirect3DDevice9::DrawIndexedPrimitive(PrimitiveType = D3DPT_TRIANGLELIST, BaseVertexIndex = 0, MinVertexIndex = 0, NumVertices = 32768, startIndex = 0, primCount = 65536) = D3D_OK
+184574 IDirect3DDevice9::DrawIndexedPrimitive(PrimitiveType = D3DPT_TRIANGLELIST, BaseVertexIndex = 0, MinVertexIndex = 0, NumVertices = 32768, startIndex = 0, primCount = 65537) = D3D_OK
