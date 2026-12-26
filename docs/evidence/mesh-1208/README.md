@@ -19,3 +19,13 @@ After making the three meshes, run `python high.py "<empty test folder>/assets"`
 | ![Two rings](stock-257.jpg) | ![Three rings](large-x64.jpg) |
 
 The Steam original did not display the final ring on the test PC. The same result occurred with and without a graphics trace. The screenshot here uses the uninstrumented game. The patched renderer displayed the final half on draw 257. This comparison does not establish an absolute engine limit.
+
+## D3D11 at index 65535
+
+These two screenshots compare the same three variants of the **131,072-triangle** ring. Each has 65,536 vertices. The left ring moves the last 16,384 triangles to the front. The middle ring keeps the original order and uses constant UVs. The right ring uses the same constant UVs and swaps the two halves of the triangle list. The left ring shows why a seam is easy to miss when checking only one triangle order.
+
+| x64 D3D11 with draw splitting and 16-bit GPU indices | Same scene with 32-bit GPU indices |
+|---|---|
+| ![The left ring has a missing sector. Thin gaps cut across the other two.](d11-before.jpg) | ![All three rings are complete.](d11-after.jpg) |
+
+Both runs use the same 16-bit indices on disk. Only the D3D11 upload format changes for meshes that can reach vertex 65,535.
