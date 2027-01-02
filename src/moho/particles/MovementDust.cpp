@@ -1280,8 +1280,12 @@ namespace moho::movementdust
           // A planted foot can still lift later during the return to idle.
           continue;
         }
-        if (candidate.distance < 100.f * 100.f)
+        if (candidate.distance < 100.f * 100.f) {
+          // Fragments resume on the ground. Leave the mark for the dust, which resumes at its own height.
+          const bool skipped = contact.skipped;
           Scatter(s, trail, contact, p, soil, rig.timing, src.scale, elapsed);
+          contact.skipped = skipped;
+        }
         p.y += src.scale * rise;
         Emit(s, trail, contact, p, drift, soil, rig.timing, src.scale, src.kind, rig.walking, elapsed);
       }
