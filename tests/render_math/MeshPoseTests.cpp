@@ -4,9 +4,14 @@
 
 #include <gtest/gtest.h>
 
+#include "lua/LuaObject.h"
 #include "moho/animation/CAniPose.h"
 #include "moho/entity/UserEntity.h"
 #include "moho/mesh/Mesh.h"
+#include "moho/sim/CWldMap.h"
+#include "moho/sim/CWldSession.h"
+#include "moho/sim/RRuleGameRules.h"
+#include "moho/sim/WldSessionInfo.h"
 
 TEST(
   MeshPose,
@@ -168,4 +173,60 @@ TEST(
   EXPECT_TRUE(moho::UserEntity::RestorePoseAfterMeshRebuild(ownPose, oldPose));
   EXPECT_EQ(ownPose->mLocalTransform.pos_.x, 12.0f);
   EXPECT_EQ(ownPose->mBones.begin()->mLocalTransform.pos_.y, 3.0f);
+}
+
+/**
+ * A map's ship wreck: made where its unit floated, then laid tilted on the sea bed. It is drawn from its pose, which
+ * came with the unit's place.
+ */
+TEST(
+  MeshPose,
+  AWreckIsDrawnWhereItLiesAndNotWhereItsUnitStood
+)
+{
+  moho::SpatialDB<moho::MeshInstance> db;
+  fa::auto_ptr<LuaPlus::LuaState> state(new LuaPlus::LuaState(LuaPlus::LuaState::LIB_BASE));
+  fa::auto_ptr<moho::RRuleGameRules> rules;
+  fa::auto_ptr<moho::CWldMap> map(new moho::CWldMap());
+  map->mTerrainRes = moho::WLD_CreateHeadlessTerrainRes();
+  moho::SWldSessionInfo info{};
+  moho::CWldSession session(state, rules, map, info);
+  auto* const wreck = new moho::UserEntity(session, moho::SCreateEntityParams{.mEntityId = 0x2FF00001u});
+  session.AddEntity(wreck);
+  wreck->mMeshInstance = new moho::MeshInstance({1.0f, 1.0f, 1.0f}, &db, 0, 0, true, {});
+
+  moho::VTransform bed = wreck->mMeshInstance->endTransform;
+  bed.pos_ = {502.0f, 47.0f, 643.0f};
+  bed.orient_.x = 0.6f;
+  bed.orient_.y = 0.0f;
+  bed.orient_.z = 0.0f;
+  bed.orient_.w = 0.8f;
+  wreck->mVariableData.mCurTransform = bed;
+  wreck->mVariableData.mLastTransform = bed;
+  wreck->mVariableData.mVisibilityMode = moho::EUserEntityVisibilityMode::Hidden; // the others ask the map
+
+  const auto unitPose = std::make_shared<moho::CAniPose>(*wreck->mMeshInstance->curPose);
+  unitPose->mLocalTransform.pos_ = {502.0f, 62.3f, 643.0f};
+  unitPose->mBones.begin()->mLocalTransform.pos_.y = 2.0f;
+  wreck->SetPose(unitPose);
+  for (const auto& pose : {wreck->mMeshInstance->startPose, wreck->mMeshInstance->endPose}) {
+    ASSERT_NE(pose, nullptr);
+    EXPECT_EQ(pose->mLocalTransform.pos_, bed.pos_);
+    EXPECT_EQ(pose->mLocalTransform.orient_, bed.orient_);
+    EXPECT_EQ(pose->mBones.begin()->mLocalTransform.pos_.y, 2.0f); // the unit's stance stays
+  }
+  EXPECT_EQ(unitPose->mLocalTransform.pos_.y, 62.3f); // the simulation's own
+
+  // A script lifts it: the tick's two ends are its last place and its new one.
+  moho::SSTIEntityVariableData moved = wreck->mVariableData;
+  moved.mCurTransform.pos_.y = 50.0f;
+  wreck->UpdateEntityData(moved);
+  EXPECT_EQ(wreck->mMeshInstance->startPose->mLocalTransform.pos_.y, 47.0f);
+  EXPECT_EQ(wreck->mMeshInstance->endPose->mLocalTransform.pos_.y, 50.0f);
+
+  // A wreck that lies where its unit stood keeps the pose that came, without a copy.
+  const auto here = std::make_shared<moho::CAniPose>(*unitPose);
+  here->SetWorldTransform(moved.mCurTransform);
+  wreck->SetPose(here);
+  EXPECT_EQ(wreck->mMeshInstance->endPose, here);
 }

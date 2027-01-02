@@ -1,7 +1,8 @@
 -- Engine hook (data/scfa, appended to FAF's /lua/ui/game/tabs.lua, so this file's locals are FAF's): the game's
 -- menu tab opens the menu in the launcher's look (/scfa/modules/lua/ui/game/gamemenu.lua) with FAF's own entries
 -- and actions; its Options and Key bindings open ours too (gamemenu.lua OwnOptions). /fafmenu, or the option
--- Launcher-style menus off (Auto: off in a game FAF's client started), keeps FAF's drop-down.
+-- Launcher-style menus off, keeps FAF's drop-down; so does Auto in a game FAF's client started, unless the Remastered
+-- UI look is on there.
 do
     local fafBuildContent = BuildContent
     local fafCollapseWindow = CollapseWindow
@@ -28,7 +29,11 @@ do
             return false
         end
         local FafStart = import('/scfa/modules/lua/ui/fafstart.lua')
-        return FafStart.OnAndroid() or FafStart.On('scfa_launcher_menus')
+        if FafStart.OnAndroid() or FafStart.On('scfa_launcher_menus') then
+            return true
+        end
+        return import('/lua/user/prefs.lua').GetOption('scfa_launcher_menus') ~= false
+            and import('/scfa/modules/lua/ui/remaster/remaster.lua').Enabled()
     end
 
     local function MenuTab()

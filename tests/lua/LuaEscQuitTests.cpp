@@ -125,4 +125,43 @@ namespace
     Run("actions.ExitMPGame() dialog.onYes()");
     EXPECT_EQ(Str("return quits[2]"), "true");
   }
+
+  /**
+   * Whose menu the tab opens: on Auto in a game FAF's client started, the Remastered UI look brings ours, and Launcher-
+   * style menus off keeps FAF's whatever the look is.
+   */
+  TEST_F(
+    LuaEscQuit,
+    TheMenuFollowsTheRemasteredLook
+  )
+  {
+    Run(R"(
+      actions = {}
+      controls = {}
+      menus = {main = {singlePlayer = {{action = 'ExitSPGame'}}}}
+      value, client, remastered, fafmenu = 'auto', true, false, false
+      function HasCommandLineArg(arg) return arg == '/fafmenu' and fafmenu end
+      function SessionIsMultiplayer() return false end
+      GameMain = {GetReplayState = function() return false end}
+      function BuildContent() opened = 'faf' end
+      local modules = {
+        ['/lua/user/prefs.lua'] = {GetOption = function() return value end},
+        ['/scfa/modules/lua/ui/fafstart.lua'] = {
+          OnAndroid = function() return false end,
+          On = function() if value ~= 'auto' then return value end return not client end},
+        ['/scfa/modules/lua/ui/remaster/remaster.lua'] = {Enabled = function() return remastered end},
+        ['/scfa/modules/lua/ui/game/gamemenu.lua'] = {Open = function() opened = 'ours' end, Current = function() end},
+      }
+      function import(path) return modules[path] or {Current = function() return false end} end
+    )");
+    std::ifstream in(std::string(SCFA_HOOK_LUA_DIR) + "/ui/game/tabs.lua", std::ios::binary);
+    ASSERT_TRUE(in.good());
+    Run(std::string{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()});
+    EXPECT_EQ(Str("BuildContent('main') return opened"), "faf");
+    EXPECT_EQ(Str("remastered = true BuildContent('main') return opened"), "ours");
+    EXPECT_EQ(Str("value = false BuildContent('main') return opened"), "faf");
+    EXPECT_EQ(Str("value, remastered = true, false BuildContent('main') return opened"), "ours");
+    EXPECT_EQ(Str("value, client = 'auto', false BuildContent('main') return opened"), "ours");
+    EXPECT_EQ(Str("remastered, fafmenu = true, true BuildContent('main') return opened"), "faf");
+  }
 } // namespace

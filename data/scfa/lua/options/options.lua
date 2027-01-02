@@ -1290,7 +1290,8 @@ end
 
 -- Launcher-style menus (/scfa/lua/ui/game/tabs.lua, /scfa/lua/ui/lobby/changelog/changelogdialog.lua): the game's menu
 -- and the lobby's patch notes in the launcher's look instead of FAF's. Auto by default, which is on except in a game
--- FAF's client started (/scfa/modules/lua/ui/fafstart.lua); after the target priority panel.
+-- FAF's client started (/scfa/modules/lua/ui/fafstart.lua), and there with the Remastered UI look; after the target
+-- priority panel.
 do
     for _, tab in options do
         local items = type(tab) == 'table' and tab.items

@@ -616,6 +616,10 @@
       {
        "text": "Soft",
        "key": "1"
+      },
+      {
+       "text": "Softest",
+       "key": "0"
       }
      ],
      "default": "2",

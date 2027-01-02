@@ -742,22 +742,51 @@ TEST(
 }
 
 /**
+ * For the next test: the engine's list of calls, from here or from a fault, as a function that Windows calls back.
+ */
+static LONG ListCalls(
+  void* const context,
+  std::vector<std::uintptr_t>& into
+)
+{
+  into.resize(moho::PLAT_GetCallStack(context, static_cast<std::uint32_t>(into.size()), into.data()));
+  return EXCEPTION_EXECUTE_HANDLER;
+}
+
+static BOOL CALLBACK ListCallsFromHere(
+  PINIT_ONCE,
+  PVOID list,
+  PVOID*
+)
+{
+  (void)ListCalls(nullptr, *static_cast<std::vector<std::uintptr_t>*>(list));
+  return TRUE;
+}
+
+static BOOL CALLBACK ListCallsFromAFault(
+  PINIT_ONCE,
+  PVOID list,
+  PVOID*
+)
+{
+  __try {
+    ::RaiseException(0xE0000002, 0, 0, nullptr);
+  } __except (ListCalls(GetExceptionInformation()->ContextRecord, *static_cast<std::vector<std::uintptr_t>*>(list))) {}
+  return TRUE;
+}
+
+/**
  * The engine's own list of calls, from a function that Windows called back: ours stands again behind Windows' one.
  */
-TEST(
-  CrashReport,
-  TheListOfCallsGoesThroughAFunctionOfWindows
+static void ExpectOursBehindWindows(
+  const PINIT_ONCE_FN callback
 )
 {
   (void)::SymCleanup(::GetCurrentProcess()); // PLAT_Init wants to be the one who loads the symbols
   moho::PLAT_Init();
   std::vector<std::uintptr_t> calls(64);
   INIT_ONCE once = INIT_ONCE_STATIC_INIT;
-  const BOOL called = ::InitOnceExecuteOnce(&once, [](PINIT_ONCE, PVOID list, PVOID*) -> BOOL {
-    auto& into = *static_cast<std::vector<std::uintptr_t>*>(list);
-    into.resize(moho::PLAT_GetCallStack(nullptr, static_cast<std::uint32_t>(into.size()), into.data()));
-    return TRUE;
-  }, &calls, nullptr);
+  const BOOL called = ::InitOnceExecuteOnce(&once, callback, &calls, nullptr);
   moho::PLAT_Exit();
   ASSERT_NE(called, FALSE);
 
@@ -770,10 +799,30 @@ TEST(
     );
     return module == ::GetModuleHandleA(nullptr);
   };
-  const auto callback = std::find_if(calls.begin(), calls.end(), ours);
-  const auto windows = std::find_if_not(callback, calls.end(), ours);
+  const auto first = std::find_if(calls.begin(), calls.end(), ours);
+  const auto windows = std::find_if_not(first, calls.end(), ours);
   EXPECT_NE(windows, calls.end()) << calls.size() << " calls, and none of Windows";
-  EXPECT_NE(std::find_if(windows, calls.end(), ours), calls.end()) << calls.size() << " calls, ending at Windows' own";
+  if constexpr (!SCFA_ARCH_X86) { // a 32-bit program has no table of how a function leaves the stack, so it may end
+                                  // here
+    EXPECT_NE(std::find_if(windows, calls.end(), ours), calls.end())
+      << calls.size() << " calls, ending at Windows' own";
+  }
+}
+
+TEST(
+  CrashReport,
+  TheListOfCallsGoesThroughAFunctionOfWindows
+)
+{
+  ExpectOursBehindWindows(&ListCallsFromHere);
+}
+
+TEST(
+  CrashReport,
+  TheListOfCallsOfAFaultGoesThroughAFunctionOfWindows
+)
+{
+  ExpectOursBehindWindows(&ListCallsFromAFault);
 }
 
 /**

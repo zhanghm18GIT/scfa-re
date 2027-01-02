@@ -121,6 +121,7 @@ LuaTailDispatch.AStackWalkGetsPastTheInstructions	windows-x86	always	x86 has no 
 LuaTailDispatch.AWalkFromAFaultInAnInstructionGetsOut	windows-x86	always	x86 has no such functions to get past
 LuaTailDispatch.AStackWalkGetsPastTheInstructions	android-arm64	always	not shown to work there, whose unwinder is the C++ runtime's
 LuaTailDispatch.AWalkFromAFaultInAnInstructionGetsOut	android-arm64	always	not shown to work there, whose unwinder has to get out of a signal handler
+NanSignSource.*	android-arm64	github	reads the source, and android-sim.yml starts these programs on a computer without it
 LargePageRegion.*	windows	sometimes	no range of 2 MB pages on this system
 LargePageRegion.*	macos	sometimes	no range of 2 MB pages on this system
 CrtMathPath.BaselinePathAfterUseBaselineCrtMath	linux	always	only the C runtime of Windows x64 has a path with FMA3
@@ -209,6 +210,7 @@ CollectorPool.*	all	sometimes	too few processors for a worker
 UserWorkerPool.*	all	sometimes	too few processors for a worker
 WorkerOrder.*	all	sometimes	too few processors for a worker
 Limits/WorkerPoolStart.*	all	sometimes	too few processors for a worker
+Delays/WorkerPoolCounts.*	all	sometimes	too few processors for a worker
 MacOsWorkerPool.*	all	sometimes	too few processors for a worker
 MemoryPool.ChunksAtMixedAddressesAreOwned	all	sometimes	this allocator handed out every chunk above the one before, so the order was not tested
 *ZipOffset*.*	all	sometimes	the disk holds no file of gigabytes without bytes in it

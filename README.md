@@ -51,11 +51,11 @@ FAF's sign-in, FAF's game files and the project's page go through Cloudflare, an
   <img alt="Our x64 against retail on six vault replays, 02/01/2027. Speed as a multiple of retail's: median 2.03x on one sim thread, 3.46x with 4 sim worker threads. Slowest 1 % of beats: median 2.66x and 4.28x shorter than retail's." src="docs/images/speed-vs-retail-2027-01-02-light.svg">
 </picture>
 
-**8,000 units at once: 2.2× retail's speed**, and the game is running after 3.5 s instead of 23 s.
+**8,000 units at once: 3.1× retail's speed on one sim thread, 4.0× with 4 workers**, and the game is running after 2.7 s instead of 23 s.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/spawn-fight-8k-dark.svg">
-  <img alt="Game ticks done against real seconds from process start, for 8,000 units spawned at once and then 400 ticks of them marching and firing. Ours with 4 sim worker threads: 31 s. Ours on one thread: 33 s. Retail: 71 s." src="docs/images/spawn-fight-8k-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/spawn-fight-8k-2027-01-02-dark.svg">
+  <img alt="Game ticks done against real seconds from process start, for 8,000 units spawned at once and then 400 ticks of them marching and firing, 02/01/2027. Ours with 4 sim worker threads: 17 s. Ours on one thread: 22 s. Retail: 67 s." src="docs/images/spawn-fight-8k-2027-01-02-light.svg">
 </picture>
 
 **Headless, against our own build of 10/12: 1.64× faster, slowest beats 5.01× shorter** (69 replays, one sim thread, one Linux server, 02/01/2027).

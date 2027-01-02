@@ -4444,6 +4444,20 @@ function Create(api, before)
     return view
 end
 
+--- Gives `cover` the mouse and the keys over any window that took them for itself and still stands, such as FAF's
+--- "Trying to connect" when the host refuses a join: the cover's buttons got no click. Ends with the cover.
+local function TakeInput(cover)
+    AddInputCapture(cover)
+    local handle = cover.HandleEvent
+    cover.HandleEvent = function(self, event)
+        if event.Type == 'KeyDown' and event.KeyCode == UIUtil.VK_ESCAPE then
+            self.Close(self) -- without the chat's keyboard focus Esc comes here
+            return true
+        end
+        return handle(self, event)
+    end
+end
+
 --- FAF's lobby lost its game (text: the host left, the connection failed, a kick): said over this screen in its
 --- own look; its button leaves the lobby with `leave` (FAF's ReturnToMenu). False when FAF's screen shows instead.
 function OnClosed(text, leave, dialog)
@@ -4466,6 +4480,7 @@ function OnClosed(text, leave, dialog)
             at = { right = 26, bottom = 22 }, onClick = Leave },
     } })
     cover.Close = Leave
+    TakeInput(cover)
     view.closedText = text
     view.closedLeave = Leave -- tests press it with this
     -- FAF pushed its disconnect popup above the menu. Unwind the Escape handlers in that order.
@@ -4527,6 +4542,7 @@ function ConfirmExit(onYes, onCancel)
             at = { leftOf = 'leave', gap = 12, bottom = 18 }, onClick = function() Close(onCancel) end },
     } })
     cover.Close = function() Close(onCancel) end
+    TakeInput(cover)
     view.exitDialog = cover
     return true
 end

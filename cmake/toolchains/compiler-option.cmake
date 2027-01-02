@@ -11,10 +11,12 @@
 set(SCFA_COMPILER_OPTION --no-default-config)
 
 # CMake keeps what stood behind the compiler when a folder was made, so an older folder goes without until this, which
-# stands behind project() (CMakeLists.txt).
+# stands behind project() (CMakeLists.txt). Our small tools may be built by another compiler, such as the GCC of GitHub's
+# computers (scfa_small_tool): it reads no such file, and refuses the option.
 macro(scfa_compiler_option_in_older_folders)
   foreach(_language IN ITEMS C CXX OBJC OBJCXX)
-    if(CMAKE_${_language}_COMPILER AND NOT "${CMAKE_${_language}_COMPILER_ARG1}" MATCHES "${SCFA_COMPILER_OPTION}")
+    if(CMAKE_${_language}_COMPILER_ID MATCHES "Clang" AND
+       NOT "${CMAKE_${_language}_COMPILER_ARG1}" MATCHES "${SCFA_COMPILER_OPTION}")
       string(APPEND CMAKE_${_language}_COMPILER_ARG1 " ${SCFA_COMPILER_OPTION}")
     endif()
   endforeach()

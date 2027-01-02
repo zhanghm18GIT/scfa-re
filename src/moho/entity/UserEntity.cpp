@@ -311,6 +311,25 @@ namespace moho
     {
       return data.mLayerMask == LAYER_Water ? 2U : 0U;
     }
+
+    /**
+     * Added in our engine implementation: a wreck takes over its unit's pose, which stands where the unit stood. A ship
+     * that a map turns into a wreck lies tilted on the sea bed, and was drawn upright at the surface.
+     */
+    [[nodiscard]] std::shared_ptr<CAniPose> PosePlacedAt(
+      const std::shared_ptr<CAniPose>& pose,
+      const VTransform& place
+    )
+    {
+      if (
+        pose == nullptr || (pose->mLocalTransform.pos_ == place.pos_ && pose->mLocalTransform.orient_ == place.orient_)
+      ) {
+        return pose;
+      }
+      auto placed = std::make_shared<CAniPose>(*pose); // the simulation can still own the one that came
+      placed->SetWorldTransform(place);
+      return placed;
+    }
   } // namespace
 
   void UserEntity::UpdateEntityData(
@@ -420,6 +439,11 @@ namespace moho
       // `SetStance` minus its bounds republish, which `FinishEntityDataUpdate`
       // runs first.
       if (mMeshInstance->isStaticPose != 0u) {
+        // A unit's poses come placed with every update; a wreck keeps the one it got, also when a script moves it.
+        if (update.mStanceOrSpatialUpdateNeeded && IsUserUnit() == nullptr) {
+          mPosePrimary = PosePlacedAt(mPosePrimary, mVariableData.mLastTransform);
+          mPoseSecondary = PosePlacedAt(mPoseSecondary, mVariableData.mCurTransform);
+        }
         update.mMeshBoundsDirty = mMeshInstance->ApplyStance(
           variableData.mCurTransform,
           variableData.mLastTransform,
@@ -699,8 +723,8 @@ namespace moho
       forceRefresh = true;
     }
 
-    mPosePrimary = pose;
-    mPoseSecondary = pose;
+    mPosePrimary = PosePlacedAt(pose, mVariableData.mCurTransform);
+    mPoseSecondary = mPosePrimary;
 
     mMeshInstance->SetStance(
       mVariableData.mCurTransform, mVariableData.mLastTransform, forceRefresh, mPosePrimary, mPoseSecondary

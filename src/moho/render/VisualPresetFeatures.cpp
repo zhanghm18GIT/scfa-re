@@ -222,7 +222,11 @@ namespace moho::render
         feature.after = "hdr_exposure_level";
         feature.numericKeys = true;
         feature.states = {
-          {"Strongest", "4", "1.3"}, {"Strong", "3", "1.15"}, {"Normal", "2", "1"}, {"Soft", "1", "0.85"}
+          {"Strongest", "4", "1.3"},
+          {"Strong", "3", "1.15"},
+          {"Normal", "2", "1"},
+          {"Soft", "1", "0.85"},
+          {"Softest", "0", "0.7"}
         };
         feature.defaultLevel = 2;
         SupportOn(feature, false, true, true, true, "needs Direct3D 11, 12 or Vulkan");

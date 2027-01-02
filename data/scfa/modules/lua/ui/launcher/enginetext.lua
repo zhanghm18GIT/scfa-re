@@ -488,6 +488,11 @@ local patterns = {
         Mark("You were away for longer than this match allows.") },
     -- a room on the room server
     { "^It plays FAF's game version (.+); you have (.+)%.$", Mark("It plays FAF's game version %s; you have %s.") },
+    -- why a lobby's host refused this player (data/scfa/lua/ui/lobby/lobby.lua)
+    { "^Game version mismatch: the host has (.+), you have (.+)%.$",
+        Mark("Game version mismatch: the host has %s, you have %s.") },
+    { "^The host's game doesn't know your faction %((.+)%)%. Host a lobby, choose UEF, Aeon, Cybran or Seraphim there, and join again%.$",
+        Mark("The host's game doesn't know your faction (%s). Host a lobby, choose UEF, Aeon, Cybran or Seraphim there, and join again.") },
     { "^you are no longer in the room (.+)$", Mark("you are no longer in the room %s") },
     { "^the master server answered (.+) with text that isn't JSON$",
         Mark("the master server answered %s with text that isn't JSON") },

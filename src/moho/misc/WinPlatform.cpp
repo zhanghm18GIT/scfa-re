@@ -45,33 +45,6 @@ using moho::CompareWideStringWithNullTerminatedInput;
 
 namespace
 {
-  struct StackWalkSeedRegisters
-  {
-    std::uint32_t programCounter = 0;
-    std::uint32_t stackPointer = 0;
-    std::uint32_t framePointer = 0;
-  };
-  [[maybe_unused]] void CaptureStackWalkSeedRegisters(
-    StackWalkSeedRegisters* const outRegisters
-  )
-  {
-#if SCFA_ARCH_X86
-    if (outRegisters == nullptr) {
-      return;
-    }
-
-    const auto returnAddressValue = reinterpret_cast<std::uintptr_t>(_ReturnAddress());
-    const auto returnAddressSlot = reinterpret_cast<std::uintptr_t>(_AddressOfReturnAddress());
-    const auto callerFramePointerSlot = returnAddressSlot - sizeof(std::uint32_t);
-
-    outRegisters->programCounter = static_cast<std::uint32_t>(returnAddressValue - 5u);
-    outRegisters->stackPointer = static_cast<std::uint32_t>(returnAddressSlot + sizeof(std::uint32_t));
-    outRegisters->framePointer = *reinterpret_cast<const std::uint32_t*>(callerFramePointerSlot);
-#else
-    (void)outRegisters;
-#endif
-  }
-
   std::wstring sLegacyErrorReportOutputDir{};
 
   constexpr wchar_t kPathSeparator = L'\\';
@@ -320,66 +293,6 @@ std::uint32_t moho::PLAT_GetCallStack(
     return 0;
   }
 
-#if SCFA_ARCH_X86
-  STACKFRAME stackFrame{};
-  stackFrame.AddrFrame.Mode = AddrModeFlat;
-  stackFrame.AddrPC.Mode = AddrModeFlat;
-  stackFrame.AddrStack.Mode = AddrModeFlat;
-
-  DWORD instructionPointer = 0;
-  DWORD stackPointer = 0;
-  DWORD framePointer = 0;
-  if (contextRecord != nullptr) {
-    const auto* const activeContext = static_cast<const CONTEXT*>(contextRecord);
-    instructionPointer = activeContext->Eip;
-    stackPointer = activeContext->Esp;
-    framePointer = activeContext->Ebp;
-  } else {
-    StackWalkSeedRegisters stackWalkSeed{};
-    CaptureStackWalkSeedRegisters(&stackWalkSeed);
-    instructionPointer = stackWalkSeed.programCounter;
-    stackPointer = stackWalkSeed.stackPointer;
-    framePointer = stackWalkSeed.framePointer;
-  }
-
-  stackFrame.AddrPC.Offset = instructionPointer;
-  stackFrame.AddrStack.Offset = stackPointer;
-  stackFrame.AddrFrame.Offset = framePointer;
-
-  std::uint32_t frameCount = 0;
-  while (frameCount < maxFrames) {
-    if (
-      ::StackWalk(
-        IMAGE_FILE_MACHINE_I386,
-        ::GetCurrentProcess(),
-        ::GetCurrentThread(),
-        &stackFrame,
-        nullptr,
-        nullptr,
-        ::SymFunctionTableAccess,
-        ::SymGetModuleBase,
-        nullptr
-      ) == FALSE
-    ) {
-      break;
-    }
-
-    DWORD frameAddress = stackFrame.AddrPC.Offset;
-    if (frameAddress == 0) {
-      continue;
-    }
-
-    if (frameCount != 0) {
-      frameAddress -= 5;
-      stackFrame.AddrPC.Offset -= 5;
-    }
-
-    outFrames[frameCount] = frameAddress;
-    ++frameCount;
-  }
-
-  return frameCount;
-#else
   CONTEXT context{};
   if (contextRecord != nullptr) {
     context = *static_cast<const CONTEXT*>(contextRecord);
@@ -419,8 +332,8 @@ std::uint32_t moho::PLAT_GetCallStack(
       break;
     }
 
-    // A return address points past its call; step back into the call itself.
-    if (frameCount != 0) {
+    // A return address points past its call; step back into the call itself. On x86 RtlCaptureContext gives one, too.
+    if (frameCount != 0 || (SCFA_ARCH_X86 && contextRecord == nullptr)) {
       frameAddress -= 1;
     }
 
@@ -429,7 +342,6 @@ std::uint32_t moho::PLAT_GetCallStack(
   }
 
   return frameCount;
-#endif
 }
 
 /**

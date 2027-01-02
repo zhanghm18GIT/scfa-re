@@ -2,9 +2,9 @@
 
 # scfa-re: not released yet
 
-On master, in no release yet. Last change 2027-01-02 · up to [`0385e38`](https://github.com/Draiget/scfa-re/commit/0385e381e7df387c60591864721b7c30310d04f3) · changes since [2027.01.001](2027.01.001.md) · [every commit](https://github.com/Draiget/scfa-re/compare/2027.01.001...master)
+On master, in no release yet. Last change 2027-01-02 · up to [`6b4de06`](https://github.com/Draiget/scfa-re/commit/6b4de063d4849890d095be22c0b471fc7e699483) · changes since [2027.01.001](2027.01.001.md) · [every commit](https://github.com/Draiget/scfa-re/compare/2027.01.001...master)
 
-<img src="badges/new.svg" alt="New" height="18" align="absmiddle"> 14 &nbsp; <img src="badges/fixed.svg" alt="Fixed" height="18" align="absmiddle"> 27
+<img src="badges/new.svg" alt="New" height="18" align="absmiddle"> 15 &nbsp; <img src="badges/fixed.svg" alt="Fixed" height="18" align="absmiddle"> 30
 
 ## Interface
 
@@ -29,24 +29,28 @@ On master, in no release yet. Last change 2027-01-02 · up to [`0385e38`](https:
 - <img src="badges/fixed.svg" alt="Fixed" height="18" align="absmiddle"> In the Russian lobby the network column reads clearly and the team's number is no longer cut off. <a href="https://github.com/Draiget/scfa-re/commit/b10fdfb53" title="Commit b10fdfb"><img src="badges/commit.svg" alt="commit b10fdfb" height="14" align="absmiddle"></a>
 - <img src="badges/fixed.svg" alt="Fixed" height="18" align="absmiddle"> With an enlarged interface, a click to attack the ground no longer spreads the attack over an area, and the circle you draw has the right size. <a href="https://github.com/Draiget/scfa-re/commit/f12a7c66d" title="Commit f12a7c6"><img src="badges/commit.svg" alt="commit f12a7c6" height="14" align="absmiddle"></a>
 - <img src="badges/fixed.svg" alt="Fixed" height="18" align="absmiddle"> Among several moving units, a click picks the one that is under the pointer. <a href="https://github.com/Draiget/scfa-re/commit/fb7bca0d7" title="Commit fb7bca0"><img src="badges/commit.svg" alt="commit fb7bca0" height="14" align="absmiddle"></a>
+- <img src="badges/fixed.svg" alt="Fixed" height="18" align="absmiddle"> With the Remastered UI look on, the Esc menu has that look too in games started from the FAF client. <a href="https://github.com/Draiget/scfa-re/commit/86f8325ca" title="Commit 86f8325"><img src="badges/commit.svg" alt="commit 86f8325" height="14" align="absmiddle"></a>
 
 ## Launcher
 
 - <img src="badges/fixed.svg" alt="Fixed" height="18" align="absmiddle"> Loading a lobby preset turns its mods on everywhere, so the mod list is right and the mods keep the settings saved in the preset. <a href="https://github.com/Draiget/scfa-re/commit/efc328ee0" title="Commit efc328e"><img src="badges/commit.svg" alt="commit efc328e" height="14" align="absmiddle"></a>
 - <img src="badges/fixed.svg" alt="Fixed" height="18" align="absmiddle"> Joining a game that has already started ends at once with the reason, instead of after the check of the game files. <a href="https://github.com/Draiget/scfa-re/commit/7d04228d3" title="Commit 7d04228"><img src="badges/commit.svg" alt="commit 7d04228" height="14" align="absmiddle"></a>
 - <img src="badges/fixed.svg" alt="Fixed" height="18" align="absmiddle"> Signing in to FAF's test server no longer ends in a game update that can't be installed, and the game files are checked before a lobby opens there. <a href="https://github.com/Draiget/scfa-re/commit/6bb8db488" title="Commit 6bb8db4"><img src="badges/commit.svg" alt="commit 6bb8db4" height="14" align="absmiddle"></a>
+- <img src="badges/fixed.svg" alt="Fixed" height="18" align="absmiddle"> When a lobby turns you away, the button that leaves it works again, and a player with other game files or a faction from a mod is told so. <a href="https://github.com/Draiget/scfa-re/commit/13f016a15" title="Commit 13f016a"><img src="badges/commit.svg" alt="commit 13f016a" height="14" align="absmiddle"></a>
 
 ## Graphics
 
 - <img src="badges/new.svg" alt="New" height="18" align="absmiddle"> Units that come out of the water are wet and drip until they dry (Ultra preset, Options > Video). <img src="badges/commit.svg" alt="commit list" height="14" align="absmiddle"> [`9518f02`](https://github.com/Draiget/scfa-re/commit/9518f02f4), [`8f3f427`](https://github.com/Draiget/scfa-re/commit/8f3f42777)
 - <img src="badges/new.svg" alt="New" height="18" align="absmiddle"> Rain, snow, storms and fog now come and go over about 25 seconds, and the sun glides to the hour you pick. <a href="https://github.com/Draiget/scfa-re/commit/a300d1967" title="Commit a300d19"><img src="badges/commit.svg" alt="commit a300d19" height="14" align="absmiddle"></a>
 - <img src="badges/new.svg" alt="New" height="18" align="absmiddle"> The sun now shines in the sky with a glow round it, and the moon by night (Ultra preset, Options > Video). <img src="badges/commit.svg" alt="commit list" height="14" align="absmiddle"> [`4079194`](https://github.com/Draiget/scfa-re/commit/4079194df), [`8804557`](https://github.com/Draiget/scfa-re/commit/88045576b)
+- <img src="badges/new.svg" alt="New" height="18" align="absmiddle"> Options > Video > Contrast has a new step, Softest, for those who find HDR too hard. <a href="https://github.com/Draiget/scfa-re/commit/2f9d7432a" title="Commit 2f9d743"><img src="badges/commit.svg" alt="commit 2f9d743" height="14" align="absmiddle"></a>
 - <img src="badges/fixed.svg" alt="Fixed" height="18" align="absmiddle"> Build beams and explosions no longer turn the water round them into a disc of plain bright colour. <img src="badges/commit.svg" alt="commit list" height="14" align="absmiddle"> [`342831c`](https://github.com/Draiget/scfa-re/commit/342831c9f), [`aba97c7`](https://github.com/Draiget/scfa-re/commit/aba97c7ed)
 - <img src="badges/fixed.svg" alt="Fixed" height="18" align="absmiddle"> Units and buildings next to many build beams keep their own colours instead of turning plain blue. <a href="https://github.com/Draiget/scfa-re/commit/bf04231a5" title="Commit bf04231"><img src="badges/commit.svg" alt="commit bf04231" height="14" align="absmiddle"></a>
 - <img src="badges/fixed.svg" alt="Fixed" height="18" align="absmiddle"> On Ultra the sea is dark blue where it is deep and turquoise near the shore, no longer a pale grey-blue. <a href="https://github.com/Draiget/scfa-re/commit/7ad657183" title="Commit 7ad6571"><img src="badges/commit.svg" alt="commit 7ad6571" height="14" align="absmiddle"></a>
 - <img src="badges/fixed.svg" alt="Fixed" height="18" align="absmiddle"> HDR lighting has softer shadows and less contrast, and the Ultra preset no longer brightens maps so much. <a href="https://github.com/Draiget/scfa-re/commit/b3cc76a8a" title="Commit b3cc76a"><img src="badges/commit.svg" alt="commit b3cc76a" height="14" align="absmiddle"></a>
 - <img src="badges/fixed.svg" alt="Fixed" height="18" align="absmiddle"> Interface text no longer shows thin slivers beside letters and digits, seen mostly with Supreme Score Board. <a href="https://github.com/Draiget/scfa-re/commit/f8e2a9b9e" title="Commit f8e2a9b"><img src="badges/commit.svg" alt="commit f8e2a9b" height="14" align="absmiddle"></a>
 - <img src="badges/fixed.svg" alt="Fixed" height="18" align="absmiddle"> With day and night on, the sun rises and sets at the horizon, and clouds no longer part round it. <a href="https://github.com/Draiget/scfa-re/commit/e040c5e5c" title="Commit e040c5e"><img src="badges/commit.svg" alt="commit e040c5e" height="14" align="absmiddle"></a>
+- <img src="badges/fixed.svg" alt="Fixed" height="18" align="absmiddle"> Ship wrecks that a map places on the sea bed, as on Dual Gap Adaptive, lie there under the water instead of floating at its surface. <a href="https://github.com/Draiget/scfa-re/commit/d1420b351" title="Commit d1420b3"><img src="badges/commit.svg" alt="commit d1420b3" height="14" align="absmiddle"></a>
 
 ## Linux, macOS and Android
 

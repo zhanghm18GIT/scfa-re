@@ -1030,6 +1030,12 @@ do
                                 local view = import('/scfa/modules/lua/ui/room/roomview.lua')
                                 if view.OnClosed(text, ReturnToMenu, GUI.connectionFailedDialog) then
                                     GUI.connectionFailedDialog = false
+                                    -- Refused before the lobby had its state: the connect window still stands.
+                                    local connecting = GUI.connectdialog
+                                    GUI.connectdialog = nil
+                                    if connecting then
+                                        connecting:Close()
+                                    end
                                 end
                             end)
                         end
@@ -2760,6 +2766,58 @@ do
     end)
     if not installed then
         WARN('scfa-re lobby (weather): not installed: ' .. tostring(problem))
+    end
+end
+
+--- A join the host refuses: FAF tells the player one reason for every check (AddPlayer's Accept), and the host's chat
+--- names only a wrong version. The host's log gets the values FAF looks at, and a player with other game files or a
+--- faction the host doesn't have is told that (enginetext.lua has both sentences in the player's language).
+do
+    local joining = type(MessageHandlers) == 'table' and MessageHandlers.AddPlayer
+    if joining and joining.Reject then
+        -- Another player's text: short, and on one line.
+        local function Said(value)
+            return string.sub((string.gsub(tostring(value), '[%c]', '?')), 1, 40)
+        end
+        local function Files(version, gameType, commit)
+            return string.format('%s %s (%s)', Said(gameType), Said(version), string.sub(Said(commit), 1, 8))
+        end
+        local reject = joining.Reject
+        joining.Reject = function(data)
+            local ok, reason = pcall(function()
+                local options = data.PlayerOptions
+                if type(options) ~= 'table' then
+                    return -- no error here: a field of nil reads as nil
+                end
+                local version, gameType, commit = import('/lua/version.lua').GetVersionData()
+                local hosts, theirs = Files(version, gameType, commit),
+                    Files(options.Version, options.GameType, options.Commit)
+                local values = {}
+                for _, key in { 'PlayerName', 'PlayerClan', 'Country', 'Faction', 'Team', 'Human', 'MEAN', 'DEV', 'PL',
+                    'NG', 'OwnerID' } do
+                    table.insert(values, key .. '=' .. Said(options[key]))
+                end
+                LOG('scfa-re lobby: join refused: sender ' .. Said(data.SenderID) .. ', here already ' ..
+                    Said(FindNameForID(data.SenderID)) .. ', game files ' .. theirs .. ', the host has ' .. hosts ..
+                    ', ' .. table.concat(values, ', '))
+                if tostring(options.Version) ~= version or tostring(options.GameType) ~= gameType
+                    or tostring(options.Commit) ~= commit then
+                    return string.format("Game version mismatch: the host has %s, you have %s.", hosts, theirs)
+                end
+                -- A mod that adds factions moves Random behind them: FAF's check knows the host's list only.
+                local factions = FactionData and FactionData.Factions
+                if factions and not factions[options.Faction] and options.Faction ~= table.getn(factions) + 1 then
+                    return string.format(
+                        "The host's game doesn't know your faction (%s). Host a lobby, choose UEF, Aeon, Cybran or Seraphim there, and join again.",
+                        Said(options.Faction))
+                end
+            end)
+            if ok and reason and lobbyComm then
+                lobbyComm:EjectPeer(data.SenderID, reason)
+                return
+            end
+            return reject(data)
+        end
     end
 end
 

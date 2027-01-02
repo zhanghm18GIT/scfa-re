@@ -699,6 +699,21 @@ namespace
     );
     EXPECT_EQ(Str("return Say('This game is full.')"), "Dieses Spiel ist voll.");
     EXPECT_EQ(
+      Str(
+        "return Say('Game version mismatch: the host has FAF Develop 3841 (483e23e3), you have FAF 3840 (cf405131).')"
+      ),
+      "Unterschiedliche Spielversionen: Der Host hat FAF Develop 3841 (483e23e3), Sie haben FAF 3840 (cf405131)."
+    );
+    EXPECT_EQ(
+      Str(
+        "return Say(\"The host's game doesn't know your faction (12). Host a lobby, choose UEF, Aeon, Cybran or "
+        "Seraphim "
+        "there, and join again.\")"
+      ),
+      "Das Spiel des Hosts kennt Ihre Fraktion (12) nicht. Erstellen Sie eine Lobby, wählen Sie dort UEF, Aeon, Cybran "
+      "oder Seraphim und treten Sie erneut bei."
+    );
+    EXPECT_EQ(
       Str("return Say('no host of region eu takes games now')"), "kein Server der Region eu nimmt zurzeit Spiele an"
     );
     EXPECT_EQ(
@@ -851,6 +866,8 @@ namespace
         sources += std::regex_replace(text, std::regex(R"x(\\")x"), "\"") + "\n";
       }
     }
+    // Why a host refuses a join is said by the lobby's hook.
+    sources += ReadFile(SourceDir() / "../data/scfa/lua/ui/lobby/lobby.lua") + "\n";
     // Made of three pieces there, with the word for either kind of map between them.
     sources += "was not made:\nwas not downloaded:\nwas made as\nwas downloaded as\n";
     // The lobby ends the server's sentence.

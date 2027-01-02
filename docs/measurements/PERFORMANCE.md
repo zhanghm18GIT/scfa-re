@@ -5,7 +5,7 @@ The rebuilt x64 engine plays the same games as retail `ForgedAlliance.exe`, bit 
 > [!IMPORTANT]
 > Run the engine with FAF's game files, which setup installs, to get the speeds on this page. Every figure here was measured with FAF's game files, retail's runs included. A test that runs the engine on other game files, or compares it with retail running Forged Alliance's original files, measures something else, and its numbers can't be set against these.
 
-*Snapshots: 02/01/2027, release 2027.01.001, c7b4e9104 (first two sections); 17/12/2026, master 0f954b867 (against retail); 17/12/2026, master 81aafa4f1 (headless section, GitHub runners); 12/12/2026, master 9c26db394 (8,000 units section); 11/12/2026, master ba0281496 (chart and first table); 10/12/2026, master bc37e42dd (second table); 09/12/2026, master 4de373f22 (third table); 07/12/2026, master b054765fa (memory traffic section); 06/12/2026, master d3df22526 (fourth table); 05/12/2026, master 7dd1131fc (fourth table); 10/11/2026, master f0e20932b (the rest).*
+*Snapshots: 02/01/2027, release 2027.01.001, c7b4e9104 (first three sections); 17/12/2026, master 0f954b867 (against retail); 17/12/2026, master 81aafa4f1 (headless section, GitHub runners); 12/12/2026, master 9c26db394 (8,000 units section); 11/12/2026, master ba0281496 (chart and first table); 10/12/2026, master bc37e42dd (second table); 09/12/2026, master 4de373f22 (third table); 07/12/2026, master b054765fa (memory traffic section); 06/12/2026, master d3df22526 (fourth table); 05/12/2026, master 7dd1131fc (fourth table); 10/11/2026, master f0e20932b (the rest).*
 
 ## Against retail, 02/01/2027
 
@@ -40,6 +40,23 @@ The slowest 1 % of beats (p99 beat time, ms):
 | 26923388 | 45.5 | 7.2 | 6.5 |
 
 Our p99 is a median 2.66 times shorter than retail's on one thread and 4.28 times with 4 workers. Peak memory (committed, in the client): 2.4 GB in the median against retail's 0.9 GB.
+
+## 8,000 units spawned at once, 02/01/2027
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../images/spawn-fight-8k-2027-01-02-dark.svg">
+  <img alt="Game ticks done against real seconds from process start, for 8,000 units spawned at once and then 400 ticks of them marching and firing, 02/01/2027. Ours with 4 sim worker threads: 17 s. Ours on one thread: 22 s. Retail: 67 s." src="../images/spawn-fight-8k-2027-01-02-light.svg">
+</picture>
+
+The synthetic replay of 12/12 (below): 8,000 invulnerable land units are created in one tick on an empty 2048 map, then march across it firing for 400 ticks. Release 2027.01.001, x64, and retail 3835, in the game client, in pairs with four processor cores a game as in the first section, three runs of each of ours and six of retail. Each start had the caches of an earlier launch.
+
+| | Retail | x64, one sim thread | x64, `/simworkers 4` |
+|---|---|---|---|
+| Process start to the first game tick | 21.9-26.1 s | 2.7-2.9 s | 2.5-2.8 s |
+| Process start to tick 397 | 66.7-76.7 s | 21.6-27.1 s | 16.7-18.9 s |
+| Real time per tick after tick 10 | 103-126 ms | 46-59 ms | 33-38 ms |
+
+The chart shows each one's fastest run: 3.1× retail on one thread and 4.0× with worker threads, loading included.
 
 ## Headless, 69 vault replays against the build of 10/12, 02/01/2027
 

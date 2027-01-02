@@ -2,7 +2,7 @@
   "version": "next",
   "date": "2027-01-02",
   "previous": "2027.01.001",
-  "commit": "0385e381e7df387c60591864721b7c30310d04f3",
+  "commit": "6b4de063d4849890d095be22c0b471fc7e699483",
   "areas": [
     {
       "name": "Interface",
@@ -153,6 +153,13 @@
           "commits": [
             "fb7bca0d7"
           ]
+        },
+        {
+          "type": "fixed",
+          "text": "With the Remastered UI look on, the Esc menu has that look too in games started from the FAF client.",
+          "commits": [
+            "86f8325ca"
+          ]
         }
       ]
     },
@@ -178,6 +185,13 @@
           "text": "Signing in to FAF's test server no longer ends in a game update that can't be installed, and the game files are checked before a lobby opens there.",
           "commits": [
             "6bb8db488"
+          ]
+        },
+        {
+          "type": "fixed",
+          "text": "When a lobby turns you away, the button that leaves it works again, and a player with other game files or a faction from a mod is told so.",
+          "commits": [
+            "13f016a15"
           ]
         }
       ]
@@ -249,6 +263,20 @@
           "text": "With day and night on, the sun rises and sets at the horizon, and clouds no longer part round it.",
           "commits": [
             "e040c5e5c"
+          ]
+        },
+        {
+          "type": "fixed",
+          "text": "Ship wrecks that a map places on the sea bed, as on Dual Gap Adaptive, lie there under the water instead of floating at its surface.",
+          "commits": [
+            "d1420b351"
+          ]
+        },
+        {
+          "type": "new",
+          "text": "Options > Video > Contrast has a new step, Softest, for those who find HDR too hard.",
+          "commits": [
+            "2f9d7432a"
           ]
         }
       ]
@@ -345,6 +373,8 @@
     "2d0767dfb",
     "ce5d87fa8",
     "32e8fe7f4",
-    "84692d5b6"
+    "84692d5b6",
+    "3cc735c23",
+    "5883da183"
   ]
 }

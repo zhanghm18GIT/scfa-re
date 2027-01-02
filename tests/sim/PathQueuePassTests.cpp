@@ -1922,12 +1922,17 @@ namespace
       // Of all that such a search asks for, only what it keeps for the thread's next ones is as large.
       constexpr std::size_t kKept = 4096 * 12;
       bool refused = false;
-      RoomInPieces<32768> rooms;
+      std::optional<RoomInPieces<32768>> rooms;
+      if constexpr (!SCFA_PLATFORM_WINDOWS) { // whose heap keeps room for the large request then
+        rooms.emplace();
+      }
       NoMemoryLeft none(32768); // what is smaller the heap may still have: Android's has more blocks than fit its list
       if (!none.Holds()) {
         std::_Exit(3);
       }
-      rooms.Open();
+      if (rooms) {
+        rooms->Open();
+      }
       for (bool found = false; !found;) {
         try {
           const scfa::MayBeRefused ahead(scfa::RefusableRequest::WorkAhead);
