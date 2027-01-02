@@ -162,13 +162,9 @@ elseif(NOT driver MATCHES "^clang[+][+]$")
 endif()
 file(WRITE "${WORK}/clang/${driver}.cfg" "${inline}\n")
 compile("a configuration file that comes" first miss ${folder})
-# The toolchain file of macOS tells clang to read none (--no-default-config).
-file(STRINGS "${WORK}/first/build/one/CMakeFiles/rules.ninja" none REGEX " --no-default-config ")
-if(none)
-  expect("clang reads none here, so its object is the one without the file" OBJECT STREQUAL compiled)
-else()
-  expect("its option is in the object" NOT OBJECT STREQUAL compiled)
-endif()
+# Each toolchain file tells clang to read none (cmake/toolchains/compiler-option.cmake). The cache counts them all the
+# same, so an object is right even where somebody takes that option out.
+expect("clang reads none, so its object is the one without the file" OBJECT STREQUAL compiled)
 compile("the same file once more" first hit ${folder})
 file(WRITE "${WORK}/clang/${driver}.cfg" "${inline} -fwrapv\n")
 compile("one that changes" first miss ${folder})

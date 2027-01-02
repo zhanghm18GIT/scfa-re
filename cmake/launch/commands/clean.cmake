@@ -13,8 +13,8 @@
 #            folder in which a command works or from which a program runs. Crash
 #            reports stay too: those in a build folder move to the checkout's
 #            folder.
-# Arguments: mode...   only the build folders of these: play, dev, test,
-#                      debug, coverage, profile, races, memory, shipped.
+# Arguments: mode...   only the build folders of these: play, dev, debug,
+#                      coverage, profile, races, memory, shipped.
 #            cache, unused and all are commands of their own:
 #            scfa help clean cache
 #            --dry-run, right after `clean`, shows all this and deletes nothing.

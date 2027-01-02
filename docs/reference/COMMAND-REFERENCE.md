@@ -402,7 +402,8 @@ Runs:      The tests of each part that `scfa help` names, all of them without a
            it out when nothing that it reads has changed.
 Arguments: dev      optimized, in the build folder of the game that `play dev`
                     starts: while you work
-           release  optimized: what a change has to pass
+           release  what a change has to pass: the C++ tests in the same build,
+                    and the recorded games with the game of `play release`
            debug    not optimized, so slow: to look for a fault, or for one
                     that only one of the two builds has
            memory, races, coverage and shipped have a help of their own:
@@ -423,7 +424,7 @@ Arguments: dev      optimized, in the build folder of the game that `play dev`
 Example:   scfa test dev server
 Time:      Long in a new folder, where everything is built first; later only
            what changed is built, and the tests take minutes.
-Results:   In Testing/Temporary of build/<os>-<arch>-test, -dev or -debug:
+Results:   In Testing/Temporary of build/<os>-<arch>-dev or -debug:
            LastTest.log with the output of every test,
            LastTestsFailed.log with the names of the tests that failed. The
            parts have their own places.
@@ -659,9 +660,9 @@ test shipped [<part>...] [ctest options]: runs the tests on the code that people
 
 Group:     Look for faults
 For:       A change to the simulation, to the compiler or to its options. The
-           tests of `test release` leave out the optimization across files,
-           as it takes long, so a fault that only this brings out passes them.
-           GitHub runs it every night.
+           other tests leave out the optimization across files and the
+           recorded profile, as both take long, so a fault that only these
+           bring out passes them. GitHub runs it every night.
 Runs:      The build of every test with the settings of the game that people
            download, in a folder of its own, then all of them.
 Arguments: ctest's options: -R <regex> runs the tests whose name matches,
@@ -805,8 +806,8 @@ Runs:      First it shows what goes and how much space that frees, then it
            folder in which a command works or from which a program runs. Crash
            reports stay too: those in a build folder move to the checkout's
            folder.
-Arguments: mode...   only the build folders of these: play, dev, test,
-                     debug, coverage, profile, races, memory, shipped.
+Arguments: mode...   only the build folders of these: play, dev, debug,
+                     coverage, profile, races, memory, shipped.
            cache, unused and all are commands of their own:
            scfa help clean cache
            --dry-run, right after `clean`, shows all this and deletes nothing.

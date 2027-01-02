@@ -77,7 +77,7 @@ function(_scfa_try_compile out source object)
   endif()
   separate_arguments(flags NATIVE_COMMAND "${CMAKE_${language}_FLAGS}")
   _scfa_try_options(options compile ${language} ${ARGN})
-  set(${out} "${CMAKE_${language}_COMPILER}" ${_scfa_try_target} ${flags} ${standard} ${options} ${own}
+  set(${out} "${CMAKE_${language}_COMPILER}" ${SCFA_COMPILER_OPTION} ${_scfa_try_target} ${flags} ${standard} ${options} ${own}
     "-I${PROJECT_SOURCE_DIR}/src" ${to} -- "${PROJECT_SOURCE_DIR}/cmake/try/${source}" PARENT_SCOPE)
 endfunction()
 
@@ -116,7 +116,7 @@ function(_scfa_try_link out library without)
   if(NOT library MATCHES "[.]dll$")
     set(shared "")
   endif()
-  set(${out} "${CMAKE_CXX_COMPILER}" ${_scfa_try_target} ${flags} ${shared} ${alone} ${options} ${ARGN}
+  set(${out} "${CMAKE_CXX_COMPILER}" ${SCFA_COMPILER_OPTION} ${_scfa_try_target} ${flags} ${shared} ${alone} ${options} ${ARGN}
     -o "${_scfa_try_folder}/${library}" PARENT_SCOPE)
 endfunction()
 

@@ -206,12 +206,12 @@ function(_scfa_pgo_check_compiler folder)
   file(TO_NATIVE_PATH "${folder}/Probe.cpp" source)
   set(options -fprofile-generate -mllvm -static-func-full-module-prefix=false -mllvm -enable-name-compression=false)
   if(MSVC)
-    execute_process(COMMAND "${CMAKE_CXX_COMPILER}" --target=${CMAKE_CXX_COMPILER_TARGET} /nologo /O1 ${options} /c "/Fo${folder}/Probe.obj" -- "${source}"
+    execute_process(COMMAND "${CMAKE_CXX_COMPILER}" ${SCFA_COMPILER_OPTION} --target=${CMAKE_CXX_COMPILER_TARGET} /nologo /O1 ${options} /c "/Fo${folder}/Probe.obj" -- "${source}"
       RESULT_VARIABLE status OUTPUT_VARIABLE said ERROR_VARIABLE said)
     scfa_pgo_path_digest(digest "${source}")
     set(expected "Probe.cpp;?Anonymous@?A0x${digest}@@" "Probe.cpp;?Local@@")
   else()
-    execute_process(COMMAND "${CMAKE_CXX_COMPILER}" -O1 ${options} -c -o "${folder}/Probe.obj" "${source}"
+    execute_process(COMMAND "${CMAKE_CXX_COMPILER}" ${SCFA_COMPILER_OPTION} -O1 ${options} -c -o "${folder}/Probe.obj" "${source}"
       RESULT_VARIABLE status OUTPUT_VARIABLE said ERROR_VARIABLE said)
     set(expected "Probe.cpp;_ZN12_GLOBAL__N_19Anonymous" "Probe.cpp;_ZL5Local")
   endif()

@@ -16,6 +16,13 @@
 
 include_guard(GLOBAL)
 
+# What tools/testwatch/TestEnd.cpp says when a program skipped all its tests and each has a row in tests/may-skip.tsv.
+# ctest takes a test that says so for skipped, whatever its exit status. So it is not what GoogleTest says.
+set(SCFA_ALL_SKIPPED "scfa_test_end: every test was skipped, as its row allows" CACHE INTERNAL "")
+if(CMAKE_CROSSCOMPILING_EMULATOR) # without TestEnd.cpp GoogleTest's own words have to do
+  set(SCFA_ALL_SKIPPED "\\[  SKIPPED \\]" CACHE INTERNAL "")
+endif()
+
 function(scfa_add_test_in_parts name count)
   foreach(part RANGE 1 ${count})
     math(EXPR index "${part} - 1")
@@ -39,6 +46,6 @@ function(scfa_add_test_by_case name program source)
     add_test(NAME ${name}.${case} COMMAND ${program} --gtest_filter=${case})
     # "Running 0 tests": the case is not in this build (an #if around it).
     set_tests_properties(${name}.${case} PROPERTIES RESOURCE_LOCK ${name}
-      SKIP_REGULAR_EXPRESSION "\\[  SKIPPED \\];Running 0 tests" ${ARGN})
+      SKIP_REGULAR_EXPRESSION "${SCFA_ALL_SKIPPED};Running 0 tests" ${ARGN})
   endforeach()
 endfunction()

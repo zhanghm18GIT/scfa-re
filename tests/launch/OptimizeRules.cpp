@@ -156,12 +156,12 @@ namespace
             "Set \"SCFA_MODE\": \"RELEASE\""
           );
         }
-        if (const std::string plain = name + "-plain"; presets.Value(plain, "SCFA_MODE") != "PLAIN") {
+        if (const std::string plain = name + "-plain"; presets.Value(plain, "SCFA_MODE") != "DEV") {
           wrong(
             name,
             " has no twin " + plain,
             "nobody could measure what the settings bring",
-            "Add " + plain + " with \"SCFA_MODE\": \"PLAIN\""
+            "Add " + plain + " with \"SCFA_MODE\": \"DEV\""
           );
         }
       }
@@ -993,7 +993,7 @@ namespace
     const auto plant = [](const std::string& from, const std::string& to, const char* part) {
       ExpectFound(PresetsThatDecideAlone, Planted(Checkout(), kPresets, from, to), kPresets, part);
     };
-    plant("\"SCFA_MODE\": \"RELEASE\"", "\"SCFA_MODE\": \"TEST\"", "is not of the mode RELEASE");
+    plant("\"SCFA_MODE\": \"RELEASE\"", "\"SCFA_MODE\": \"DEV\"", "is not of the mode RELEASE");
     plant("\"SCFA_MODE\": \"RELEASE\"", "\"SCFA_MODE\": \"RELEASE\", \"SCFA_THINLTO\": \"OFF\"", "sets SCFA_THINLTO");
     plant(
       "\"SCFA_MODE\": \"RELEASE\"",

@@ -231,7 +231,7 @@ int main(
     const std::string mesh = stock_effects::Read("mesh.fx");
     if (mesh.empty()) {
       std::printf("skipped: %s\n", stock_effects::kNoFolder);
-      return stock_effects::kSkipped;
+      return stock_effects::Skipped();
     }
     const std::string terrain = stock_effects::Read("terrain.fx");
     for (const bool tileAware : {false, true}) {

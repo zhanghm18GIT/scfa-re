@@ -97,7 +97,7 @@ Every replay here plays back on master with every recorded checksum matching, so
 When a pull request adds or changes a parallel phase of the sim (`CSimWorkerPool`, `CSimJobStream`), also play a game that runs it with [`sim_WorkerOrderCheck`](../reference/SWITCHES.md) 1, 2 and 3, which no release build has. A phase whose result depends on the order of its pieces then gives the same wrong result each time:
 
 ```
-scfa build dev headless -DSCFA_WORKER_ORDER_CHECK=ON
+scfa build dev headless
 headless --replay 26881085.fafreplay /init init.lua /nosound /simworkers 3 /con "sim_WorkerOrderCheck=1" --state-digests order1.txt
 ```
 

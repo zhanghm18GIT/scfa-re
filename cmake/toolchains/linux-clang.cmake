@@ -43,8 +43,9 @@ scfa_at_least(LINUX llvm "${_scfa_clang_version}" "clang" "${SCFA_LINUX_INSTALLS
 scfa_at_least(LINUX glibc "${_scfa_glibc_version}" "a system with glibc" "a newer system, or a container of one")
 
 # --- Tools ----------------------------------------------------------------------------------
-set(CMAKE_C_COMPILER   "${SCFA_LINUX_LLVM_ROOT}/bin/clang")
-set(CMAKE_CXX_COMPILER "${SCFA_LINUX_LLVM_ROOT}/bin/clang++")
+include("${CMAKE_CURRENT_LIST_DIR}/compiler-option.cmake")
+set(CMAKE_C_COMPILER   "${SCFA_LINUX_LLVM_ROOT}/bin/clang" ${SCFA_COMPILER_OPTION})
+set(CMAKE_CXX_COMPILER "${SCFA_LINUX_LLVM_ROOT}/bin/clang++" ${SCFA_COMPILER_OPTION})
 # ar, ranlib and nm: the system's binutils (the LLVM packages have no
 # llvm-ar).
 

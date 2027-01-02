@@ -9,7 +9,7 @@ Which command to use, which settings you may change, and which nobody may. It ho
 | play | `scfa play release` | the game with the settings of a release; with ThinLTO, and with [the best profile](../reference/SWITCHES.md#your-own-profile) of recorded games that fits this computer |
 | have it optimized for this computer | `scfa profile`, once | headless with counters, which plays recorded games for hours. Later builds take the result by themselves |
 | work on the code | `scfa play dev`, and `scfa test dev -R <name>` for the tests of your part | the game and the tests in one build folder, optimized, without optimization across files and without the recorded profile: [the daily loop](DEVELOPING.md#the-daily-loop) |
-| test everything before a push | `scfa test release` | every test. After a change to code it also builds with ThreadSanitizer and AddressSanitizer |
+| test everything before a push | `scfa test release` | every test, in the build folder of `dev`, and the recorded games with the game of `play release`. After a change to code it also builds with ThreadSanitizer and AddressSanitizer |
 | find a fault | `scfa debug debug` | without optimization, with all debug information: slow, for a debugger |
 | know whether a pull request will pass | `scfa check` | what its workflows build, as far as this system can |
 | find what takes the time | `scfa perf` | the build of `play`. Never measure the debug or a sanitizer's build |
@@ -132,6 +132,7 @@ Options in another build file stop `scfa check`. The few that cannot be rows, as
 |---|---|---|
 | no `-march`, `-mfma`, `-mavx`, `/arch` but the one of a [processor](#processors), no `-ffast-math`, `-Ofast` and contraction | [`never.cmake`](../../cmake/settings/never.cmake), [`exact.cmake`](../../cmake/settings/exact.cmake); every build stops at one of them, on each system | the compiler or the processor would compute other bits |
 | the compiler, its version and the C library of Linux | [`cmake/settings/tools.cmake`](../../cmake/settings/tools.cmake) | the math of the library and the code of the compiler reach the simulation. A build takes each from its `RELEASE` on; a release takes the one of `RELEASE` |
+| no file of options that lies on one computer | [`compiler-option.cmake`](../../cmake/toolchains/compiler-option.cmake); a build without `--no-default-config` stops | clang adds such a file to each command without showing it |
 | `SCFA_FLOWFIELD_PATHING` | [`CMakeLists.txt`](../../CMakeLists.txt) | it decides which code of the simulation is built |
 
 How one changes such a setting stands in that rule.

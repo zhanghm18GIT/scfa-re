@@ -184,13 +184,13 @@ Use **GoogleTest (GTest)** for all unit and integration tests. Do not roll custo
   | Command | Builds and runs |
   |---|---|
   | `scfa test dev` | every test, while you work |
-  | `scfa test release` | every test, before the pull request; `scfa check` runs it too |
+  | `scfa test release` | every test, before the pull request; the recorded games are played with the released form. `scfa check` runs it too |
   | `scfa test dev -R sim_math` | the tests whose name matches |
   | `scfa test dev -L Existing` | the existing group |
 
   For one case of a program, start the program from the build folder after that:
   ```powershell
-  .\build\windows-x64-test\tests\scfa_net_tests.exe --gtest_filter=Existing_NetRobustness.LuaValidValues
+  .\build\windows-x64-dev\tests\scfa_net_tests.exe --gtest_filter=Existing_NetRobustness.LuaValidValues
   ```
 - **Client fixes come with a test**: when a fix has logic that can run without a window or a GPU (coordinate conversion, a resize queue, a path or prefs rule), move that logic into a function or small class that a test can call without the window. The `Linux client` check builds the Linux client and every test program, and runs ctest, on each pull request that changes code or build files.
 - **Coverage**: `scfa test coverage` builds with llvm-cov counters ([cmake/settings/diagnose.cmake](cmake/settings/diagnose.cmake)), runs every test and writes a per-file and per-folder line coverage report of `src/` to `tmp/coverage/`.

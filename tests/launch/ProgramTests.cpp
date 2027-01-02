@@ -521,8 +521,8 @@ TEST(
   std::vector<std::string> cases{
     "build --dry-run release -DNO_VALUE",
     "build --dry-run release -DSCFA_*=ON",
-    "build --dry-run dev -DSCFA_MODE=PLAIN",
-    "build --dry-run dev -DSCFA_MODE:INTERNAL=PLAIN",
+    "build --dry-run dev -DSCFA_MODE=PLAY",
+    "build --dry-run dev -DSCFA_MODE:INTERNAL=PLAY",
     "build --dry-run dev server moon",
     "build --dry-run dev launcher",
     "build --dry-run server dev",
@@ -1308,7 +1308,7 @@ TEST(
     Case("options"),
     "macos-arm64-play-configure: cmake;--preset;macos-arm64-play;-Werror=unused-cli;-USCFA_PROCESSOR;-USCFA_MISSPELT;"
     "-DSCFA_PROCESSOR=a;-DSCFA_MISSPELT=ON\n"
-    "macos-arm64-test-configure: cmake;--preset;macos-arm64-test;-DOF_PLAY=mine;-Werror=unused-cli;-UOTHER;"
+    "macos-arm64-memory-configure: cmake;--preset;macos-arm64-memory;-DOF_PLAY=mine;-Werror=unused-cli;-UOTHER;"
     "-DOTHER:BOOL=a=b;-DCMAKE_CXX_COMPILER=c\n"
     "release-linux-x64-configure: cmake;--fresh;--preset;release-linux-x64;-Werror=unused-cli;-DSCFA_MISSPELT=ON;"
     "-DSCFA_PROCESSOR=v3\n"
@@ -1349,7 +1349,7 @@ TEST(
     Case("order"),
     "<Ninja RELEASE>\n  looks\n<Ninja PLAY>\n  looks\n<Ninja DEBUG>\n<Xcode RELEASE>\n  FATAL_ERROR: " + only +
       "Xcode. People would get this game unchecked.\n<Xcode PLAY>\n  NOTICE: NOTE: " + only +
-      "Xcode.\n<Ninja Multi-Config PLAIN>\n  NOTICE: NOTE: " + only + "Ninja Multi-Config.\n<Xcode DEBUG>\n"
+      "Xcode.\n<Ninja Multi-Config DEV>\n  NOTICE: NOTE: " + only + "Ninja Multi-Config.\n<Xcode DEBUG>\n"
   );
 }
 
@@ -1361,7 +1361,7 @@ TEST(
   EXPECT_EQ(
     rules::Prints("-P \"" + (rules::kSource / "tests/launch/mode.cmake").generic_string() + "\""),
     "RELEASE Release\nRELEASE Release\nRELEASE Release\nDEBUG Debug\nDEBUG Debug\n" // one folder, then another mode
-    "PLAIN Release\nPLAIN Release\n"                                                // nobody chose anything
+    "DEV Release\nDEV Release\n"                                                    // nobody chose anything
     "DEBUG Debug\nDEBUG Debug\n"                                                    // a person chose Debug
     "RELEASE Release\nRELEASE Release\n"                                            // a folder that has CMake's Debug
     "RELEASE Release\nDEBUG Release\nDEBUG Release\n"                               // the type is given again

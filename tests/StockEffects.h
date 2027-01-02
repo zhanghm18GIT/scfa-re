@@ -16,10 +16,13 @@
 namespace stock_effects
 {
   /**
-   * What a program that is no GoogleTest one returns when it was asked for the checks and has no files (ctest's
-   * SKIP_RETURN_CODE).
+   * What a program that is no GoogleTest one returns when it was asked for the checks and has no files: ctest's
+   * SKIP_RETURN_CODE, and a failure on GitHub, whose jobs fetch them (as `elsewhere` in tests/may-skip.tsv).
    */
-  inline constexpr int kSkipped = 77;
+  inline int Skipped()
+  {
+    return std::getenv("GITHUB_ACTIONS") == nullptr ? 77 : 1;
+  }
 
   /**
    * Why a test is skipped, for GTEST_SKIP.

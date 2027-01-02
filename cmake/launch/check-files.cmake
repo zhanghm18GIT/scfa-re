@@ -560,13 +560,13 @@ foreach(index RANGE 1 ${count})
   string(REGEX REPLACE ".*-" "" profile "${name}")
   if(NOT target STREQUAL "scfa_tests")
     string(REPLACE "build play" "build" command "build ${profile}")
-  elseif(profile MATCHES "^(races|memory|shipped)$")
+  elseif(profile MATCHES "^(races|memory|coverage|shipped)$")
     set(command "test ${profile}")
     if(name MATCHES "^windows-x86-") # which a computer for x64 builds
       string(APPEND command " --target windows-x86")
     endif()
-  else()
-    set(command "${profile}")
+  else() # dev-tests and debug-tests
+    set(command "test")
   endif()
   foreach(preset IN LISTS MADE_OF)
     string(REGEX REPLACE "-plain$" "" release "${preset}") # the settings of a release without what only a release needs
@@ -1084,7 +1084,8 @@ foreach(preset IN LISTS ALL_PRESETS)
 endforeach()
 # The presets that people know, by name: COVERED would not miss one that is no longer found.
 prove_guide("cmake --build --preset clang-x64-release" "build")
-prove_guide("cmake --build --preset linux-clang-x64-release --target scfa_core_tests" "test")
+prove_guide("cmake --build --preset linux-clang-x64-release-plain --target scfa_core_tests" "test")
+prove_guide("cmake --build --preset linux-clang-x64-release --target scfa_core_tests" "test shipped")
 prove_guide("X=1 ctest -R '^core$' --output-on-failure" "test -R '^core$'")
 prove_guide("cmake --build build/own-project --verbose;ctest --test-dir <folder> -L Own;It builds and runs ctest." "")
 

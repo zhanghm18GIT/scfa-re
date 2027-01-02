@@ -12,7 +12,8 @@
 #            it out when nothing that it reads has changed.
 # Arguments: dev      optimized, in the build folder of the game that `play dev`
 #                     starts: while you work
-#            release  optimized: what a change has to pass
+#            release  what a change has to pass: the C++ tests in the same build,
+#                     and the recorded games with the game of `play release`
 #            debug    not optimized, so slow: to look for a fault, or for one
 #                     that only one of the two builds has
 #            memory, races, coverage and shipped have a help of their own:
@@ -33,7 +34,7 @@
 # Example:   scfa test dev server
 # Time:      Long in a new folder, where everything is built first; later only
 #            what changed is built, and the tests take minutes.
-# Results:   In Testing/Temporary of build/<os>-<arch>-test, -dev or -debug:
+# Results:   In Testing/Temporary of build/<os>-<arch>-dev or -debug:
 #            LastTest.log with the output of every test,
 #            LastTestsFailed.log with the names of the tests that failed. The
 #            parts have their own places.

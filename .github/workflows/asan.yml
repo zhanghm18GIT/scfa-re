@@ -104,6 +104,11 @@ jobs:
         if: hashFiles('cmake/settings/cache.cmake') != ''
         with:
           job: asan
+      # The game's effect files are not ours, so they stay out of the repository (tests/StockEffects.h).
+      - run: |
+          cmake "-DFOLDER=$RUNNER_TEMP/effects" -P cmake/ScfaStockEffects.cmake
+          echo "SCFA_STOCK_FX_DIR=$RUNNER_TEMP/effects" >> "$GITHUB_ENV"
+        if: hashFiles('cmake/ScfaStockEffects.cmake') != ''
       - name: ctest with AddressSanitizer
         env:
           ASAN_OPTIONS: detect_leaks=0:halt_on_error=1:abort_on_error=0:print_summary=1
@@ -131,6 +136,10 @@ jobs:
         if: hashFiles('launch/windows/test-memory.cmd') != ''
         with:
           commit: ${{ steps.checkout.outputs.commit }}
+      - run: |
+          cmake "-DFOLDER=$env:RUNNER_TEMP/effects" -P cmake/ScfaStockEffects.cmake
+          "SCFA_STOCK_FX_DIR=$env:RUNNER_TEMP/effects" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+        if: hashFiles('cmake/ScfaStockEffects.cmake') != ''
       - run: ./scfa.cmd test memory
         if: hashFiles('launch/windows/test-memory.cmd') != ''
       - run: cmake -P cmake/launch/last-lines.cmake

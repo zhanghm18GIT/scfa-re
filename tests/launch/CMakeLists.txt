@@ -358,6 +358,11 @@ add_test(NAME data_folder COMMAND "${CMAKE_COMMAND}" "-DBUILD=${CMAKE_BINARY_DIR
   "-DWORK=${CMAKE_BINARY_DIR}/data-folder-test" -P "${CMAKE_CURRENT_LIST_DIR}/data-folder.cmake")
 set_tests_properties(data_folder PROPERTIES LABELS "Launch")
 
+# A file of options on this computer gets into no compile: cmake/toolchains/compiler-option.cmake.
+add_test(NAME compiler_option COMMAND "${CMAKE_COMMAND}" "-DCOMPILER=${CMAKE_C_COMPILER}"
+  "-DWORK=${CMAKE_BINARY_DIR}/compiler-option-test" -P "${CMAKE_CURRENT_LIST_DIR}/compiler-option.cmake")
+set_tests_properties(compiler_option PROPERTIES LABELS "Launch")
+
 # The sanitizers of the LLVM that the build has fetched. Elsewhere the build of `scfa test memory` itself shows it.
 if(SCFA_PLATFORM_MACOS)
   add_test(NAME sanitizers_start COMMAND "${CMAKE_COMMAND}" "-DCOMPILER=${CMAKE_C_COMPILER}" "-DSDK=${CMAKE_OSX_SYSROOT}"

@@ -62,10 +62,10 @@ The first build also makes libraries from source. The times are those of `releas
 
 | Build | For | Not for |
 |---|---|---|
-| `dev`, the same for all commands | your day: trying an edit in the game and in the tests | measuring speed, and the last run before a push: a warning does not stop it |
-| `release` of `play`, `build` and `test replays` | playing, and measuring speed | stepping through code: variables are optimized away |
+| `dev`, the same for all commands | your day: trying an edit in the game and in the tests. Each pull request builds the same | measuring speed |
+| `release` of `play` and `build`, and of the recorded games | playing, and measuring speed | stepping through code: variables are optimized away |
 | `debug`, the same for all commands | a debugger, or a fault that `release` does not show | measuring, or a game with others: it is slow |
-| `test release` | tests; `test races` and `test memory` find what a test cannot see | playing |
+| `test release` | all before a push: the tests in the build of `dev`, the recorded games in that of `play release`. `test races` and `test memory` find what a test cannot see | your day: `test dev` plays the recorded games without a second build |
 | `package` | the packages that people download | **your day:** it takes nothing from the cache of compiled code, and builds and looks into a whole package |
 
 ## What makes it fast by itself

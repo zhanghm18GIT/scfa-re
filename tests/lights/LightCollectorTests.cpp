@@ -719,7 +719,7 @@ int main(
   if (argc > 1 && std::string_view(argv[1]) == "--stock") {
     if (stock_effects::Read("mesh.fx").empty()) {
       std::printf("skipped: %s\n", stock_effects::kNoFolder);
-      return stock_effects::kSkipped;
+      return stock_effects::Skipped();
     }
     gFailures += RunStockPatchTests(gChecks);
     gFailures += RunStockWaterLevelTests(gChecks);

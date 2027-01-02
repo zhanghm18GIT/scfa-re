@@ -643,9 +643,11 @@ function(scfa_list_checkout)
   set(user "")
   scfa_configure_presets(presets)
   scfa_glob_pattern(pattern "${SCFA_ROOT}")
-  # Those of the parts of `check` that build, and of `package`.
-  file(GLOB others RELATIVE "${SCFA_ROOT}/build" "${pattern}/build/check-*" "${pattern}/build/release-*")
-  list(FILTER others INCLUDE REGEX "^(check|release)-") # a name with `;` comes in pieces: one can be another folder
+  # Those of the parts of `check` that build, and of `package`; and those that the tests had before they were built in the
+  # one of `dev`, which nothing uses any more.
+  file(GLOB others RELATIVE "${SCFA_ROOT}/build" "${pattern}/build/check-*" "${pattern}/build/release-*"
+    "${pattern}/build/*-test")
+  list(FILTER others INCLUDE REGEX "^(check|release)-|-(x64|arm64)-test$") # a name with `;` comes in pieces: one can be another folder
   if(DEFINED SCFA_WSL_BUILD)
     string(REPLACE "build/" "" wsl "${SCFA_WSL_BUILD}")
     list(APPEND others "${wsl}")

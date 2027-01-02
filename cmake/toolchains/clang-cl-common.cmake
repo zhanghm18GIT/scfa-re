@@ -121,8 +121,9 @@ if(NOT EXISTS "${SCFA_WINSDK_DIR}/Include/${SCFA_WINSDK_VERSION}/um/windows.h")
 endif()
 
 # --- Tools ----------------------------------------------------------------------
-set(CMAKE_C_COMPILER   "${SCFA_LLVM_ROOT}/bin/clang-cl.exe")
-set(CMAKE_CXX_COMPILER "${SCFA_LLVM_ROOT}/bin/clang-cl.exe")
+include("${CMAKE_CURRENT_LIST_DIR}/compiler-option.cmake")
+set(CMAKE_C_COMPILER   "${SCFA_LLVM_ROOT}/bin/clang-cl.exe" ${SCFA_COMPILER_OPTION})
+set(CMAKE_CXX_COMPILER "${SCFA_LLVM_ROOT}/bin/clang-cl.exe" ${SCFA_COMPILER_OPTION})
 set(CMAKE_LINKER       "${SCFA_LLVM_ROOT}/bin/lld-link.exe")
 set(CMAKE_AR           "${SCFA_LLVM_ROOT}/bin/llvm-lib.exe")
 set(CMAKE_RC_COMPILER  "${SCFA_LLVM_ROOT}/bin/llvm-rc.exe")

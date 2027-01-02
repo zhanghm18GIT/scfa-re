@@ -2,8 +2,8 @@
 scfa_check_only_on_github("it changes the user's PATH and starts and ends programs, so it needs a computer of its own"
   "tests/launch/on-windows.cmake")
 scfa_check_needs(SYSTEM windows)
-scfa_check_configure(windows-x64-test)
-scfa_check_build(windows-x64-test --target scfa_launch_tests scfa_keyframe_file_tests scfa_test_watch_tests
+scfa_check_configure(windows-x64-dev)
+scfa_check_build(windows-x64-dev-tests --target scfa_launch_tests scfa_keyframe_file_tests scfa_test_watch_tests
   scfa_test_end_tests scfa_keyboard_read_tests scfa_speed_tests scfa_nan_sign_tests
   scfa_draw_thread_tests scfa_map_picture_tests)
 scfa_check_run(ctest --test-dir "${SCFA_CHECK_BUILD}" --output-on-failure --no-tests=error --parallel "${SCFA_CHECK_JOBS}" -R "^launch_")

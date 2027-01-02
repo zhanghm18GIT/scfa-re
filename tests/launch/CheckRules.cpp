@@ -545,6 +545,198 @@ namespace
     return breaches;
   }
 
+  /**
+   * A run for a push to `master` that the next push would end. With a merge every few minutes none would ever finish,
+   * and nobody would hear that `master` is broken.
+   */
+  Breaches RunsThatAMergeEnds(
+    const Texts& checkout
+  )
+  {
+    // Only what the newest commit gives counts there: it looks again at every open pull request.
+    constexpr const char* kNewestAlone = ".github/workflows/pr-labels.yml";
+    static const std::regex field(R"(^ *(group|cancel-in-progress): *(.*[^ ]))");
+    Breaches breaches;
+    for (const auto& [file, text] : checkout) {
+      if (!file.starts_with(".github/workflows/") || file == kNewestAlone) {
+        continue;
+      }
+      std::istringstream lines(WithoutComments(text));
+      std::string key; // the one at the left edge, above this line
+      std::string group;
+      bool pushed = false;
+      int number = 0;
+      for (std::string line; std::getline(lines, line);) {
+        ++number;
+        if (!line.empty() && line.front() != ' ') {
+          key = line.substr(0, line.find(':'));
+        }
+        pushed = pushed || (key == "on" && line.starts_with("  push:"));
+        std::smatch found;
+        if (!std::regex_search(line, found, field)) {
+          continue;
+        }
+        if (found[1] == "group") {
+          group = found[2];
+          continue;
+        }
+        const std::string cancel = found[2];
+        const bool own = group.contains("github.sha") || group.contains("github.run_id");
+        if (pushed && cancel != "false" && cancel != "${{ github.event_name == 'pull_request' }}" && !own) {
+          breaches.push_back(
+            {file,
+             number,
+             "the next merge ends the run of the one before: cancel-in-progress is " + cancel,
+             "while merges come faster than it ends, it never says whether `master` is well",
+             "write cancel-in-progress: ${{ github.event_name == 'pull_request' }}, or a group with github.sha"}
+          );
+        }
+      }
+    }
+    return breaches;
+  }
+
+  TEST(
+    CheckRules,
+    NoMergeEndsTheRunOfTheOneBefore
+  )
+  {
+    ExpectKept(RunsThatAMergeEnds);
+  }
+
+  TEST(
+    CheckRules,
+    NoMergeEndsTheRunOfTheOneBefore_FindsEachForm
+  )
+  {
+    constexpr const char* file = ".github/workflows/planted.yml";
+    const auto with = [&](const std::string& on, const std::string& group, const std::string& cancel) {
+      Texts planted = Checkout();
+      planted[file] = "name: Planted\non:\n" + on +
+        "\npermissions:\n  contents: read\n\nconcurrency:\n  group: " + group + "\n  cancel-in-progress: " + cancel +
+        "\n";
+      return planted;
+    };
+    const auto kept = [&](const Texts& planted) {
+      const Breaches breaches = RunsThatAMergeEnds(planted);
+      EXPECT_TRUE(breaches.empty()) << Tell(breaches);
+    };
+    const std::string asked = "  pull_request:\n    paths:\n      - 'src/**'\n";
+    const std::string merged = "  push:\n    branches: [master]\n";
+    const std::string byBranch = "planted-${{ github.event.pull_request.number || github.ref }}";
+    const std::string bySha = "planted-${{ github.event.pull_request.number || github.sha }}";
+    const std::string asOthers = "${{ github.event_name == 'pull_request' }}";
+    for (const std::string& on : {merged, asked + merged, merged + asked}) {
+      SCOPED_TRACE(on);
+      ExpectFound(RunsThatAMergeEnds, with(on, byBranch, "true"), file, "the next merge ends the run");
+      ExpectFound(
+        RunsThatAMergeEnds,
+        with(on, byBranch, "${{ github.event_name != 'schedule' }}"),
+        file,
+        "the next merge ends the run"
+      );
+      kept(with(on, byBranch, asOthers));
+      kept(with(on, byBranch, "false"));
+      kept(with(on, bySha, "true"));
+    }
+    kept(with(asked, byBranch, "true"));
+  }
+
+  constexpr const char* kShippedForm = ".github/scripts/shipped-form.js";
+
+  /**
+   * A workflow that builds the form that people get on `master`, and whose failure opens no issue. The list of those
+   * that do is WORKFLOWS in shipped-form.js, whose own test holds it to what shipped-form.yml listens to.
+   */
+  Breaches BuildsOfTheShippedFormThatNobodyWatches(
+    const Texts& checkout
+  )
+  {
+    static const std::regex builds(
+      R"((?:--preset|PRESET:) +[^\n]*-release(?![\w-])|scfa(?:\.cmd)? (?:test shipped|package (?:game|app)))"
+    );
+    static const std::regex starts(R"(^  (?:push|schedule):)");
+    const std::string& script = checkout.at(kShippedForm);
+    const std::size_t begin = script.find("const WORKFLOWS = {");
+    const std::string watched =
+      begin == std::string::npos ? "" : script.substr(begin, script.find("\n};", begin) - begin);
+    Breaches breaches;
+    for (const auto& [file, text] : checkout) {
+      if (!file.starts_with(".github/workflows/") || watched.contains("'" + file.substr(18) + "': /")) {
+        continue;
+      }
+      std::istringstream lines(WithoutComments(text));
+      std::string key; // the one at the left edge, above this line
+      bool byItself = false;
+      int number = 0;
+      for (std::string line; std::getline(lines, line);) {
+        ++number;
+        if (!line.empty() && line.front() != ' ') {
+          key = line.substr(0, line.find(':'));
+        }
+        byItself = byItself || (key == "on" && std::regex_search(line, starts));
+        if (byItself && std::regex_search(line, builds)) {
+          breaches.push_back(
+            {file,
+             number,
+             "builds the form that people get on `master`, and nobody hears when that fails",
+             "the next release could not be made, and the author of the change saw a green pull request",
+             "add it with its job to WORKFLOWS in .github/scripts/shipped-form.js and its name to shipped-form.yml"}
+          );
+          break;
+        }
+      }
+    }
+    return breaches;
+  }
+
+  TEST(
+    CheckRules,
+    EachBuildOfTheShippedFormIsWatched
+  )
+  {
+    ExpectKept(BuildsOfTheShippedFormThatNobodyWatches);
+  }
+
+  TEST(
+    CheckRules,
+    EachBuildOfTheShippedFormIsWatched_FindsEachOther
+  )
+  {
+    constexpr const char* file = ".github/workflows/planted.yml";
+    const auto with = [&](const std::string& on, const std::string& command) {
+      Texts planted = Checkout();
+      planted[file] = "name: Planted\non:\n" + on + "jobs:\n  one:\n    steps:\n      - run: " + command + "\n";
+      return planted;
+    };
+    const auto kept = [&](const Texts& planted) {
+      const Breaches breaches = BuildsOfTheShippedFormThatNobodyWatches(planted);
+      EXPECT_TRUE(breaches.empty()) << Tell(breaches);
+    };
+    const std::string merged = "  push:\n    branches: [master]\n";
+    const std::string nightly = "  schedule:\n    - cron: '15 2 * * *'\n";
+    for (const std::string command :
+         {"cmake --preset linux-clang-x64-release",
+          "cmake --build --preset clang-x86-release --target scfa_launch_tests",
+          "cmake --preset android-${{ matrix.abi }}-release -DSCFA_ANDROID_STATIC_EXECUTABLES=ON",
+          "./scfa test shipped -R lua",
+          "./scfa.cmd package game --target windows-x64"}) {
+      SCOPED_TRACE(command);
+      ExpectFound(BuildsOfTheShippedFormThatNobodyWatches, with(merged, command), file, "nobody hears");
+      ExpectFound(BuildsOfTheShippedFormThatNobodyWatches, with(nightly, command), file, "nobody hears");
+      kept(with("  pull_request:\n", command));
+      kept(with("  workflow_dispatch:\n", command));
+    }
+    kept(with(merged, "cmake --preset linux-clang-x64-release-plain"));
+    kept(with(merged, "./scfa test release"));
+    ExpectFound(
+      BuildsOfTheShippedFormThatNobodyWatches,
+      Planted(Checkout(), kShippedForm, "  'net-compat.yml': /", "  // 'net-compat': /"),
+      ".github/workflows/net-compat.yml",
+      "nobody hears"
+    );
+  }
+
   TEST(
     CheckRules,
     AJobFetchesTheRepositoryBeforeItStartsAFileOfIt
@@ -981,7 +1173,7 @@ namespace
     EXPECT_TRUE(worker.contains("ended badly") && worker.contains("The logs are in")) << worker;
     EXPECT_TRUE(worker.ends_with("left: 3 folders, 1 logs, 0 builds\n")) << worker;
     const std::string path = said("path");
-    EXPECT_TRUE(path.contains("is no name for a preset")) << path;
+    EXPECT_TRUE(path.contains("is no name")) << path;
     EXPECT_TRUE(path.ends_with("left: 2 folders, 0 logs, 0 builds\n")) << path;
     for (const std::string& one : {right, wrong, worker, path}) {
       EXPECT_FALSE(one.contains("IS GONE")) << one;

@@ -399,7 +399,7 @@ function(scfa_build_of profile do how)
   set(of_debug debug)
   if(do STREQUAL "test")
     set(of_dev dev-tests)
-    set(of_release test)
+    set(of_release dev-tests) # the recorded games of `test release` are played with the build of `play`
     set(of_debug debug-tests)
   endif()
   set(name "${how}") # memory, races, coverage and profile are builds of their own

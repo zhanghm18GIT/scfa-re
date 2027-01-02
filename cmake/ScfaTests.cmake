@@ -107,6 +107,8 @@ endfunction()
 # point never ran. So it starts each GoogleTest program through one that sees whether the regular end was reached
 # (tools/testwatch/TestEnd.cpp), and names the program in gtest-programs.txt, by which the test `test_ends` finds one
 # that is registered without it. https://github.com/Draiget/scfa-re/issues/1289
+# The same program fails one that skips a test without a row in tests/may-skip.tsv.
+# https://github.com/Draiget/scfa-re/issues/1076
 function(_scfa_tests_reach_their_end)
   list(JOIN ARGN "\n" names)
   file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/gtest-programs.txt" CONTENT "${names}\n" @ONLY)
@@ -120,14 +122,17 @@ function(_scfa_tests_reach_their_end)
 endfunction()
 
 function(_scfa_add_test_end)
+  include("${PROJECT_SOURCE_DIR}/cmake/ScfaTestParts.cmake") # SCFA_ALL_SKIPPED
   add_executable(scfa_test_end EXCLUDE_FROM_ALL "${PROJECT_SOURCE_DIR}/tools/testwatch/TestEnd.cpp")
   target_include_directories(scfa_test_end PRIVATE "${PROJECT_SOURCE_DIR}/src") # platform/PlatformDefines.h
+  target_compile_definitions(scfa_test_end PRIVATE "SCFA_MAY_SKIP_FILE=\"${PROJECT_SOURCE_DIR}/tests/may-skip.tsv\""
+    "SCFA_ALL_SKIPPED=\"${SCFA_ALL_SKIPPED}\"") # cmake/ScfaTestParts.cmake
   target_link_libraries(scfa_test_end PRIVATE scfa_codegen)
   scfa_ours(scfa_test_end)
   set_target_properties(scfa_test_end PROPERTIES FOLDER "Tests" RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/testwatch")
   add_executable(scfa_test_end_tests EXCLUDE_FROM_ALL "${PROJECT_SOURCE_DIR}/tests/platform/TestEndTests.cpp")
   target_compile_definitions(scfa_test_end_tests PRIVATE "SCFA_TEST_END=\"$<TARGET_FILE:scfa_test_end>\"")
-  target_include_directories(scfa_test_end_tests PRIVATE "${PROJECT_SOURCE_DIR}/src")
+  target_include_directories(scfa_test_end_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/tools")
   target_link_libraries(scfa_test_end_tests PRIVATE gtest_main)
   set_target_properties(scfa_test_end_tests PROPERTIES FOLDER "Tests/Platform")
   add_test(NAME test_end COMMAND scfa_test_end_tests)

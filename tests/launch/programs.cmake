@@ -1181,7 +1181,7 @@ elseif(CASE STREQUAL "order") # which builds look at the order of the static ini
     _message("  ${kind}: ${text}")
   endfunction()
   foreach(build "Ninja;RELEASE;THINLTO" "Ninja;PLAY;THINLTO" "Ninja;DEBUG;" "Xcode;RELEASE;THINLTO" "Xcode;PLAY;THINLTO"
-      "Ninja Multi-Config;PLAIN;THINLTO" "Xcode;DEBUG;")
+      "Ninja Multi-Config;DEV;THINLTO" "Xcode;DEBUG;")
     list(GET build 0 CMAKE_GENERATOR)
     list(GET build 1 SCFA_MODE_USED)
     list(GET build 2 SCFA_SWITCHES_ON)
@@ -1406,7 +1406,7 @@ elseif(CASE STREQUAL "ninjas") # whether a build folder keeps its Ninja
     endforeach()
   endforeach()
 
-elseif(CASE STREQUAL "options") # what configure gets for the game, for the tests and for a release
+elseif(CASE STREQUAL "options") # what configure gets for the game, for tests and for a release
   include_steps()
   set(SCFA_HOST macos-arm64)
   set(CMAKE_VERSION 4.4.0)
@@ -1426,7 +1426,7 @@ elseif(CASE STREQUAL "options") # what configure gets for the game, for the test
     set(${out} "" PARENT_SCOPE)
   endfunction()
   scfa_configure(play build -DSCFA_PROCESSOR=a -DSCFA_MISSPELT=ON)
-  scfa_configure(test build "-DOTHER:BOOL=a=b" -DCMAKE_CXX_COMPILER=c)
+  scfa_configure(memory build "-DOTHER:BOOL=a=b" -DCMAKE_CXX_COMPILER=c)
   include("${SCFA_ROOT}/cmake/launch/commands/package.cmake")
   foreach(nothing scfa_print scfa_profile_of_release scfa_build_command scfa_remove scfa_run scfa_release_made
       scfa_release_has_licences scfa_release_has_typeface scfa_objects_key)

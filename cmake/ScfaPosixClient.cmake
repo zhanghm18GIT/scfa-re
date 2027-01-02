@@ -481,7 +481,7 @@ list(JOIN _scfa_options " " _scfa_ffmpeg_cflags)
 if(SCFA_PLATFORM_MACOS)
   # The compiler's driver finds the SDK only through -isysroot (CMake passes CMAKE_OSX_SYSROOT to
   # its own targets, not to FFmpeg's configure); the same architecture and oldest macOS as the engine.
-  set(_scfa_ffmpeg_target_flags "${SCFA_MACOS_COMPILER_OPTION} ${SCFA_MACOS_LINKER_OPTION} -isysroot ${_scfa_macos_sdk} -arch ${CMAKE_OSX_ARCHITECTURES} -mmacosx-version-min=${CMAKE_OSX_DEPLOYMENT_TARGET}")
+  set(_scfa_ffmpeg_target_flags "${SCFA_COMPILER_OPTION} ${SCFA_MACOS_LINKER_OPTION} -isysroot ${_scfa_macos_sdk} -arch ${CMAKE_OSX_ARCHITECTURES} -mmacosx-version-min=${CMAKE_OSX_DEPLOYMENT_TARGET}")
   # The library keeps these options and the names of its sources. Neither may name this checkout, which others share the
   # library with: a debugger finds the sources from the checkout's folder.
   string(APPEND _scfa_ffmpeg_cflags " ${_scfa_ffmpeg_target_flags}")
@@ -491,16 +491,17 @@ if(SCFA_PLATFORM_MACOS)
 elseif(SCFA_PLATFORM_ANDROID)
   # A cross build for the NDK's target, ABI and API level (cmake/toolchains/android-common.cmake); configure's own
   # helper programs take the build host's compiler.
-  string(APPEND _scfa_ffmpeg_cflags " --target=${CMAKE_C_COMPILER_TARGET}")
+  string(APPEND _scfa_ffmpeg_cflags " ${SCFA_COMPILER_OPTION} --target=${CMAKE_C_COMPILER_TARGET}")
   # Keep checkout and build paths out of the shared archive (cmake/ScfaBuildOnce.cmake).
   string(APPEND _scfa_ffmpeg_cflags " -ffile-prefix-map=src/=dependencies/ffmpeg/ -ffile-compilation-dir=.")
-  set(_scfa_ffmpeg_ldflags "--target=${CMAKE_C_COMPILER_TARGET}")
+  set(_scfa_ffmpeg_ldflags "${SCFA_COMPILER_OPTION} --target=${CMAKE_C_COMPILER_TARGET}")
   set(_scfa_ffmpeg_cross --enable-cross-compile --target-os=android "--arch=${CMAKE_SYSTEM_PROCESSOR}")
   if(SCFA_ARCH_X64) # x86-64's inline assembly addresses FFmpeg's tables directly, which a shared library can't link
     list(APPEND _scfa_ffmpeg_cross --disable-inline-asm)
   endif()
 else()
-  set(_scfa_ffmpeg_ldflags "")
+  string(APPEND _scfa_ffmpeg_cflags " ${SCFA_COMPILER_OPTION}")
+  set(_scfa_ffmpeg_ldflags "${SCFA_COMPILER_OPTION}")
   set(_scfa_ffmpeg_cross "")
   # With the compiler cache FFmpeg's files come from it like the engine's, and name no folder of this checkout, else no other
   # one would find them. Only make gets that: configure asks the compiler itself, and writes its own words into the library.
@@ -984,7 +985,7 @@ endif()
 if(SCFA_PLATFORM_MACOS) # MoltenVK and a source-built DXC: neither ships for macOS
   # DXC for this architecture and oldest macOS, which DxcGlue.cpp loads from beside the executable. Its messages hold
   # the names of its sources, which may not name this checkout either.
-  set(_scfa_dxc_flags "${SCFA_MACOS_COMPILER_OPTION} ${SCFA_MACOS_LINKER_OPTION} -w \"-ffile-prefix-map=${SCFA_DEPENDENCIES_DIR}/=dependencies/\" \"-ffile-prefix-map=<WORK>/=\"")
+  set(_scfa_dxc_flags "${SCFA_COMPILER_OPTION} ${SCFA_MACOS_LINKER_OPTION} -w \"-ffile-prefix-map=${SCFA_DEPENDENCIES_DIR}/=dependencies/\" \"-ffile-prefix-map=<WORK>/=\"")
   string(REPLACE " Multi-Config" "" _scfa_dxc_generator "${CMAKE_GENERATOR}") # one configuration, and one place for it
   scfa_build_once(scfa_dxc_build
     NAME dxc

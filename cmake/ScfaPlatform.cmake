@@ -78,3 +78,7 @@ endif()
 foreach(_scfa_name IN ITEMS PLATFORM_WINDOWS PLATFORM_LINUX PLATFORM_MACOS PLATFORM_ANDROID PLATFORM_POSIX PLATFORM_MACOS_ARM64 ARCH_X86 ARCH_X64 ARCH_ARM64 ARCH_64BIT ARCH_X87)
   set(FAFRE_${_scfa_name} ${SCFA_${_scfa_name}})
 endforeach()
+
+# A start of the compiler reads no file of options on this computer.
+include("${CMAKE_CURRENT_LIST_DIR}/toolchains/compiler-option.cmake")
+scfa_compiler_option_in_older_folders()

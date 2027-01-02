@@ -36,7 +36,7 @@ permissions:
 
 concurrency:
   group: license-header-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 cache-mode: none
 jobs:

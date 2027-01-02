@@ -34,16 +34,15 @@ scfa_mode(RELEASE Release "a game for people to download" WARNINGS PROFILE THINL
 scfa_mode(SHIPPED Release "the tests, on the code that people download" WARNINGS PROFILE THINLTO VTABLES RELEASED LINKER_CACHE)
 scfa_mode(PLAY Release "the game that you play on this computer" WARNINGS PROFILE THINLTO VTABLES LINKER_CACHE)
 scfa_mode(PERF Release "looks where the time goes, in Tracy" WARNINGS THINLTO VTABLES TRACY)
-# Without ThinLTO: each of the many test programs would compile the engine again. With the profile: the tests run the code
-# as it is played.
-scfa_mode(TEST Release "the tests" WARNINGS PROFILE ORDER_CHECK)
-scfa_mode(PLAIN Release "optimized, and quick to build; the default" WARNINGS)
-# PLAIN for the hours between two edits. It has the options of PLAIN for the game's speed and for what the simulation
-# computes, so a person may play it against others. Two things differ:
-# - No WARNINGS: they show, and the build goes on. Half an edit leaves an unused variable, and the game is started to see
-#   whether the idea works. `check`, the tests and each pull request build with WARNINGS, so none gets in.
-# - LINE_TABLES: a crash and a profiler name files and lines, which `debug` alone had, whose game is slow.
-scfa_mode(DEV Release "daily work: a warning shows and does not stop it" LINE_TABLES)
+# The one quick form: daily work, the tests and each pull request build it, so what one of them compiled serves the others.
+# - Without THINLTO each of the many test programs takes the engine as it is compiled, and without PROFILE no change of a
+#   profile compiles it again. The tests of the code that people download are SHIPPED.
+# - It has the options of RELEASE for what the simulation computes, so a person may play it against others.
+# - A warning stops it, as in a pull request. `scfa build dev -DSCFA_WARNINGS_AS_ERRORS=OFF` is for half an edit that
+#   somebody only wants to see run.
+# - LINE_TABLES: a crash and a profiler name files and lines. ORDER_CHECK costs a look at a number for each phase of the
+#   simulation; only a stored profile does not go with it (src/moho/sim/SimWorkerOrder.h).
+scfa_mode(DEV Release "optimized, and quick to build: daily work, tests, pull requests; the default" WARNINGS LINE_TABLES ORDER_CHECK)
 scfa_mode(DEBUG Debug "one finds a fault with a debugger" WARNINGS)
 # These look at the code as it is written: without a profile and ThinLTO.
 scfa_mode(RECORD Release "records a profile" WARNINGS PROFILE_COUNTS)

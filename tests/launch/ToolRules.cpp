@@ -147,7 +147,7 @@ namespace
       {"a mode, a processor or a profile of a build",
        std::regex(R"(-DSCFA_(MODE|PROCESSOR|PGO_PROFILE)\b)"),
        "a preset, or `scfa package` with --processor",
-       "      - run: cmake --preset clang-x64-release -DSCFA_MODE=PLAIN",
+       "      - run: cmake --preset clang-x64-release -DSCFA_MODE=DEV",
        true},
     };
     return kinds;

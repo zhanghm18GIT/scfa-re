@@ -22,5 +22,5 @@ Joining or leaving invalidates the results. Missing reports remain unknown and a
 
 ```powershell
 scfa test release -N
-build/windows-x64-test/tests/lua/scfa_lua_tests.exe --gtest_filter=LuaLobbyConnectionTest.*
+build/windows-x64-dev/tests/lua/scfa_lua_tests.exe --gtest_filter=LuaLobbyConnectionTest.*
 ```

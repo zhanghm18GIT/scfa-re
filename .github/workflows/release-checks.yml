@@ -92,6 +92,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: setup tests
         run: |-
-          & "build/clang-x64-release/tests/setup/scfa_setup_tests.exe"
+          & "build/clang-x64-release/testwatch/scfa_test_end.exe" "build/clang-x64-release/tests/setup/scfa_setup_tests.exe"
           Write-Host "scfa_setup_tests: exit $LASTEXITCODE"
           exit $LASTEXITCODE

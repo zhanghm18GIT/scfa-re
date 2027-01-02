@@ -378,7 +378,7 @@ namespace
       R"re(`scfa +(?:help +)?([a-z]+)(?: +([a-z][a-z-]*))?(?:[^\n`]*? -R +["']?\^?([A-Za-z_]+))?)re"
     );
     static const std::regex test(R"re(NAME +"?([A-Za-z0-9_]+))re");
-    static const std::set<std::string> folders{"play", "dev", "debug", "test", "races", "memory"}; // that `clean` takes
+    static const std::set<std::string> folders{"play", "dev", "debug", "races", "memory"}; // that `clean` takes
     std::string tests;
     for (const auto& [file, text] : texts) {
       if (file.ends_with("CMakeLists.txt") || file.ends_with(".cmake")) {

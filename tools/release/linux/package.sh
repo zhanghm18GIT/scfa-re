@@ -80,7 +80,7 @@ if [ "$computer" == arm64 ]; then
   }
 else
   # DXC: its few newer glibc functions come from the compat library when glibc lacks them.
-  "$llvm/clang" -O2 -fPIC -shared -fno-builtin -Wall -Werror -Wl,-z,defs -Wl,--as-needed \
+  "$llvm/clang" --no-default-config -O2 -fPIC -shared -fno-builtin -Wall -Werror -Wl,-z,defs -Wl,--as-needed \
     -Wl,-soname,libfaf-glibc-compat.so -o "$stage/libfaf-glibc-compat.so" "$here/glibc_compat.c"
   for lib in libdxcompiler.so libdxil.so; do
     patchelf --add-needed libfaf-glibc-compat.so "$stage/$lib"

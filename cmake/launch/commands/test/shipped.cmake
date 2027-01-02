@@ -2,9 +2,9 @@
 #
 # Group:     Look for faults
 # For:       A change to the simulation, to the compiler or to its options. The
-#            tests of `test release` leave out the optimization across files,
-#            as it takes long, so a fault that only this brings out passes them.
-#            GitHub runs it every night.
+#            other tests leave out the optimization across files and the
+#            recorded profile, as both take long, so a fault that only these
+#            bring out passes them. GitHub runs it every night.
 # Runs:      The build of every test with the settings of the game that people
 #            download, in a folder of its own, then all of them.
 # Arguments: ctest's options: -R <regex> runs the tests whose name matches,

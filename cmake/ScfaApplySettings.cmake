@@ -59,6 +59,11 @@ endif()
 
 get_property(_scfa_of_mode GLOBAL PROPERTY "SCFA_MODE_${SCFA_MODE_USED}_SWITCHES")
 get_property(_scfa_switches GLOBAL PROPERTY SCFA_SWITCHES)
+if(SCFA_CALL_HASH_BUILD)
+  # The comparison reads the size of each structure from the debug information (tools/retail-recorder/spec_compare.py),
+  # and LINE_TABLES leaves the structures out. ORDER_CHECK is code that the original game does not have.
+  list(REMOVE_ITEM _scfa_of_mode LINE_TABLES ORDER_CHECK)
+endif()
 foreach(_switch IN LISTS _scfa_switches)
   get_property(_variable GLOBAL PROPERTY "SCFA_SWITCH_${_switch}_VARIABLE")
   get_property(_what GLOBAL PROPERTY "SCFA_SWITCH_${_switch}_WHAT")
@@ -97,6 +102,10 @@ if(_count GREATER 1)
 elseif(_count AND (SCFA_PROFILE OR SCFA_PGO_PROFILE OR SCFA_THINLTO))
   message(FATAL_ERROR "${_scfa_looks_for} looks at the code as it is written: turn SCFA_PROFILE, SCFA_PGO_PROFILE and "
     "SCFA_THINLTO off, as the presets for it do.")
+endif()
+if(SCFA_CALL_HASH_BUILD AND SCFA_LINE_TABLES_ONLY)
+  message(FATAL_ERROR "SCFA_CALL_HASH_BUILD needs the whole debug information: its comparison with the original game "
+    "would misread each function that takes a structure. Turn SCFA_LINE_TABLES_ONLY off.")
 endif()
 if(SCFA_COVERAGE AND NOT SCFA_ARCH_64BIT)
   message(FATAL_ERROR "SCFA_COVERAGE is for 64-bit builds only.")
@@ -138,7 +147,7 @@ function(_scfa_try_processor out name)
   if(MSVC)
     set(as_text /clang:-S /clang:-o /clang:- --)
   endif()
-  execute_process(COMMAND "${CMAKE_CXX_COMPILER}" ${target} ${options} ${as_text} "${source}"
+  execute_process(COMMAND "${CMAKE_CXX_COMPILER}" ${SCFA_COMPILER_OPTION} ${target} ${options} ${as_text} "${source}"
     RESULT_VARIABLE status OUTPUT_VARIABLE text ERROR_VARIABLE said)
   if(NOT status EQUAL 0)
     if(said MATCHES "(unknown|unsupported|invalid)[^\n]*(cpu|CPU|arch)")

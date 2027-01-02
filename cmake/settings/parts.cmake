@@ -27,7 +27,7 @@ scfa_system(MACOS macos-arm64)
 scfa_system(ANDROID android-arm64)
 scfa_makes(WINDOWS X86)
 
-scfa_how(dev "optimized, without optimization across files and without the recorded profile: for daily work")
+scfa_how(dev "optimized, without optimization across files and without the recorded profile: for daily work and for the tests")
 scfa_how(release "optimized, as players get the game")
 scfa_how(debug "not optimized, so slow: to look for a fault")
 scfa_how(memory "finds memory errors while it runs")
@@ -74,7 +74,7 @@ scfa_cells(build headless HOW dev release debug WINDOWS headless LINUX headless 
 scfa_cells(build editor HOW dev release debug WINDOWS scfa_editor ELSE "-- the map editor is a program for Windows")
 scfa_cells(build app HOW dev release debug ELSE "-- scfa package app builds it")
 scfa_cells(build tools HOW dev release debug
-  ELSE "-- no command builds it alone, and scfa test release runs its tests")
+  ELSE "-- no command builds it alone, and scfa test dev runs its tests")
 scfa_cells(build replays scripts HOW dev release debug ELSE "-- nothing is built of it")
 scfa_cells(build game server headless editor tools app replays scripts HOW memory races coverage shipped
   ELSE "${_tests}")
@@ -155,7 +155,8 @@ scfa_tests_of(editor FOLDERS editor)
 scfa_tests_of(tools FOLDERS launch netmodel plan release setup)
 # Tests that ctest runs and that are scripts, by the name of the test.
 scfa_tests_of(server headless NAMES x87_codegen_shape x87_codegen_shape_thinlto x87_compile_commands x87_includes x87_layers)
-scfa_tests_of(tools NAMES bring_tools cache_entries clean_cache commit_reach compiler_cache configured data_folder engine_objects faf_client_linux
+scfa_tests_of(tools NAMES bring_tools cache_entries clean_cache commit_reach compiler_cache compiler_option configured
+  data_folder engine_objects faf_client_linux
   kept_edits launch_raise_tools lost_files macos_launcher plan_paths red_job release_files release_notes replays_tool
   sanitizers_start
   test_each_has_a_part test_ends tool_updates with_pull_requests)
