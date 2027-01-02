@@ -13,6 +13,7 @@
 #include "moho/particles/BeamRenderHelpers.h"
 #include "moho/particles/SWorldBeam.h"
 #include "moho/particles/SWorldParticle.h"
+#include "platform/PlatformDefines.h"
 
 namespace scfa::gal
 {
@@ -86,9 +87,12 @@ namespace moho
   public:
     /**
      * The default starts at FAF's size. Bound both its growth and one gathered copy of the live instances.
+     * At 32768 buffers the two take over 1 GB, too much of the 4 GB that a 32-bit game has for everything,
+     * and Android closes an app that takes too much.
      */
     static constexpr int kLargePooledParticleBufferCount = 4096;
-    static constexpr int kMaxPooledParticleBufferCount = 8 * kLargePooledParticleBufferCount;
+    static constexpr int kMaxPooledParticleBufferCount =
+      (sizeof(void*) == 8 && !SCFA_PLATFORM_ANDROID ? 8 : 4) * kLargePooledParticleBufferCount;
     static constexpr int kParticleBufferCapacity = 200;
 
     /**
