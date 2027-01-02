@@ -159,13 +159,12 @@ LuaRoomLinkReconnect.TheBindingTakesOnlyAWholeTextId	linux	sometimes	ScfaNet_Rec
 LuaRoomLinkReconnect.TheBindingTakesOnlyAWholeTextId	macos	sometimes	ScfaNet_ReconnectPeer is not linked into this program
 LuaRoomLinkReconnect.TheBindingTakesOnlyAWholeTextId	android	sometimes	ScfaNet_ReconnectPeer is not linked into this program
 ShellFileOperation.ANameThatIsNotUtf8MatchesOnlyItself	macos	always	APFS takes no name that isn't UTF-8
-VulkanLibrary.OneOfTheVariableOfMacosDoesNotPartThem	macos	sometimes	macOS reads it at a program's start: vulkan_library_of_the_variable sets it and runs this
+Drivers/VulkanLibrary.OneOfTheVariableOfMacosDoesNotPartThem/*	macos	sometimes	macOS reads it at a program's start: vulkan_library_of_the_variable sets it and runs this
 SpeedWindows.FullSpeedIsAskedAndGivenBack	windows	sometimes	an older Windows lacks the request, or doesn't tell what it holds
 FreezeWatch.TheFirstLookNeedsNoLockThatAFrozenThreadMayHold	windows	sometimes	an older Windows doesn't hand out the lock
 
 # Graphics devices and windows
 */FitPass.*/*	all	sometimes	no device for this renderer, or it has no FSR
-FitPass.*	all	sometimes	no device for this renderer, or it has no FSR
 SettledConstants.*	all	sometimes	no shader compiler of DirectX beside the program; GitHub's graphics-tests.yml needs it: SCFA_DXC_NEEDED
 GalShaderCompiler.*	all	sometimes	no shader compiler of DirectX beside the program; GitHub's graphics-tests.yml needs it: SCFA_DXC_NEEDED
 ChainOfTheViewport.*	windows	sometimes	no display that takes images
@@ -180,7 +179,7 @@ DrawThread*.*	windows	elsewhere	no software device of Direct3D 12, or a process 
 CrashMessage.IsAboveAGameThatFillsTheScreen	windows	sometimes	a session without a screen has no desktop for the window
 FullscreenWindow.*	windows	sometimes	a session without a screen has no desktop for the window
 ToolWindowOwner.*	all	sometimes	no window system, or one without owners of windows
-VulkanLibrary.*	all	sometimes	no window system, as nobody is signed in at the screen
+Drivers/VulkanLibrary.*	all	sometimes	no window system, as nobody is signed in at the screen
 
 # Rights, processors and what else a computer may lack
 ShellFileOperation.ABindMountedSaveGoesToTheHomeTrashByCopy	linux	sometimes	needs the right to mount
@@ -209,7 +208,7 @@ ThreadWork.*	all	sometimes	the tests were started with a lower priority, or the 
 CollectorPool.*	all	sometimes	too few processors for a worker
 UserWorkerPool.*	all	sometimes	too few processors for a worker
 WorkerOrder.*	all	sometimes	too few processors for a worker
-WorkerPoolStart.*	all	sometimes	too few processors for a worker
+Limits/WorkerPoolStart.*	all	sometimes	too few processors for a worker
 MacOsWorkerPool.*	all	sometimes	too few processors for a worker
 MemoryPool.ChunksAtMixedAddressesAreOwned	all	sometimes	this allocator handed out every chunk above the one before, so the order was not tested
 *ZipOffset*.*	all	sometimes	the disk holds no file of gigabytes without bytes in it

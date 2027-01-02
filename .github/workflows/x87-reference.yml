@@ -64,6 +64,7 @@ on:
       - cmake/toolchains/android-arm64.cmake
       - cmake/toolchains/android-common.cmake
       - cmake/toolchains/android-x64.cmake
+      - cmake/toolchains/compiler-option.cmake
       - cmake/toolchains/ndk.cmake
       - cmake/toolchains/scfa-legacy-names.cmake
       - dependencies/patches/**

@@ -9,6 +9,7 @@
 
 #include <ranges>
 #include <string_view>
+#include <tuple>
 #include <utility>
 
 using namespace rules;
@@ -130,18 +131,19 @@ namespace
   constexpr auto kMaySkip = "tests/may-skip.tsv";
 
   /**
-   * The rows of the list that nothing can read, that name no test, or that stand there twice.
+   * The rows of the list that nothing can read, that name no test, or that stand there twice. A test with parameters
+   * is printed with where it is instantiated and with its parameter, so a row without them allows nothing.
    */
   Breaches RowsOfNoTest(
     const Texts& texts
   )
   {
-    static const std::regex declared(R"(\bTEST(?:_F|_P)?\(\s*(\w+),\s*(\w+)\s*\))");
-    std::set<std::pair<std::string, std::string>> tests;
+    static const std::regex declared(R"(\bTEST(_F|_P)?\(\s*(\w+),\s*(\w+)\s*\))");
+    std::set<std::tuple<std::string, std::string, bool>> tests; // the last: whether it has parameters
     for (const auto& [file, text] : texts) {
       if (file != kMaySkip) {
         for (std::sregex_iterator one(text.begin(), text.end(), declared), end; one != end; ++one) {
-          tests.emplace((*one)[1], (*one)[2]);
+          tests.emplace((*one)[2], (*one)[3], (*one)[1] == "_P");
         }
       }
     }
@@ -167,11 +169,17 @@ namespace
       // <where it is instantiated>/<suite>.<case>/<parameter>
       const std::size_t point = row.test.find('.');
       const auto suites = parts(std::string_view(row.test).substr(0, point));
-      const std::string name = parts(std::string_view(row.test).substr(point + 1)).front();
-      const bool found = std::ranges::any_of(tests, [&](const auto& test) {
-        return scfa::testwatch::SkipRowNames(name, test.second) && std::ranges::any_of(suites, [&](const auto& suite) {
-          return suite.find_first_not_of('*') != suite.npos && scfa::testwatch::SkipRowNames(suite, test.first);
+      const auto names = parts(std::string_view(row.test).substr(point + 1));
+      const bool whole = (suites.size() > 1 || suites.front().starts_with('*')) &&
+        (names.size() > 1 || names.front().ends_with('*')); // with the parts that parameters add
+      const auto isSuite = [&](const std::string& suite) {
+        return std::ranges::any_of(suites, [&](const auto& part) {
+          return part.find_first_not_of('*') != part.npos && scfa::testwatch::SkipRowNames(part, suite);
         });
+      };
+      const bool found = std::ranges::any_of(tests, [&](const auto& test) {
+        const auto& [suite, name, parameters] = test;
+        return (whole || !parameters) && scfa::testwatch::SkipRowNames(names.front(), name) && isSuite(suite);
       });
       if (!found) {
         breaches.push_back(
@@ -221,7 +229,15 @@ namespace
     };
     EXPECT_TRUE(RowsOfNoTest(with("Heap.Stays")).empty());
     EXPECT_TRUE(RowsOfNoTest(with("Renderers/Pass.Is*/Vulkan")).empty());
-    for (const char* const gone : {"Heap.Stay", "Heaps.Stays", "Pass.Stays", "*.Stays", "Renderers/*.IsDrawn/Vulkan"}) {
+    EXPECT_TRUE(RowsOfNoTest(with("Renderers/Pass.*")).empty());
+    for (const char* const gone :
+         {"Heap.Stay",
+          "Heaps.Stays",
+          "Pass.Stays",
+          "*.Stays",
+          "Renderers/*.IsDrawn/Vulkan",
+          "Pass.*",
+          "Renderers/Pass.IsDrawn"}) {
       ExpectFound(RowsOfNoTest, with(gone), kMaySkip, "is no test");
     }
     ExpectFound(RowsOfNoTest, with("Heap"), kMaySkip, "is no <Suite>.<Case>");
